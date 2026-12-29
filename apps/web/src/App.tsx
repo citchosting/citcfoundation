@@ -7,6 +7,9 @@ import { SiteLayout } from './components/SiteLayout.js';
 import { GalleryListPage } from './pages/GalleryListPage.js';
 import { AlbumDetailPage } from './pages/AlbumDetailPage.js';
 import { CampaignDetailPage } from './pages/CampaignDetailPage.js';
+import { ProgramDetailPage } from './pages/ProgramDetailPage.js';
+import { PostDetailPage } from './pages/PostDetailPage.js';
+import { EventDetailPage } from './pages/EventDetailPage.js';
 import { PublicForm } from './components/PublicForm.js';
 
 interface PublicPageResponse {
@@ -98,6 +101,10 @@ export function App() {
       <Route path="/gallery" element={<GalleryListPage />} />
       <Route path="/gallery/:slug" element={<AlbumDetailPage />} />
       <Route path="/campaigns/:slug" element={<CampaignDetailPage />} />
+      <Route path="/programs/:slug" element={<ProgramDetailPage />} />
+      <Route path="/news/:slug" element={<PostDetailPage />} />
+      <Route path="/posts/:slug" element={<PostDetailPage />} />
+      <Route path="/events/:slug" element={<EventDetailPage />} />
       <Route path="*" element={<DynamicCmsPage />} />
     </Routes>
   );

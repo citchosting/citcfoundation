@@ -33,3 +33,16 @@ publicContentRouter.get('/posts/:slug', async (req, res) => {
   }
   res.json({ data: item });
 });
+
+publicContentRouter.get('/events/:slug', async (req, res) => {
+  const slug = String(req.params.slug);
+  const prisma = getPrisma();
+  const item = await prisma.event.findFirst({
+    where: { slug, status: 'PUBLISHED', deletedAt: null },
+  });
+  if (!item) {
+    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Event not found' } });
+    return;
+  }
+  res.json({ data: item });
+});

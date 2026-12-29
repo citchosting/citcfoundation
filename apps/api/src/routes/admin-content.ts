@@ -8,6 +8,26 @@ import { requirePermission, type RequestWithAuth } from '../middleware/auth.js';
 
 export const adminContentRouter: ExpressRouter = Router();
 
+async function ensureUniqueSlug(
+  model: 'program' | 'post' | 'event',
+  baseSlug: string,
+): Promise<string> {
+  const prisma = getPrisma();
+  const safeBase = baseSlug || `item-${Date.now().toString(36)}`;
+  let candidate = safeBase;
+  let suffix = 2;
+  for (;;) {
+    const existing =
+      model === 'program'
+        ? await prisma.program.findUnique({ where: { slug: candidate }, select: { id: true } })
+        : model === 'post'
+          ? await prisma.post.findUnique({ where: { slug: candidate }, select: { id: true } })
+          : await prisma.event.findUnique({ where: { slug: candidate }, select: { id: true } });
+    if (!existing) return candidate;
+    candidate = `${safeBase}-${suffix++}`;
+  }
+}
+
 // --- Categories ---
 adminContentRouter.get('/categories', requirePermission('content.read'), async (_req, res) => {
   const prisma = getPrisma();
@@ -55,7 +75,7 @@ adminContentRouter.post('/programs', requirePermission('content.write'), async (
     res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid program' } });
     return;
   }
-  const slug = normalizeSlug(parsed.data.slug || parsed.data.title);
+  const slug = await ensureUniqueSlug('program', normalizeSlug(parsed.data.slug || parsed.data.title));
   const prisma = getPrisma();
   const created = await prisma.program.create({
     data: {
@@ -162,7 +182,7 @@ adminContentRouter.post('/posts', requirePermission('content.write'), async (req
     res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid post' } });
     return;
   }
-  const slug = normalizeSlug(parsed.data.slug || parsed.data.title);
+  const slug = await ensureUniqueSlug('post', normalizeSlug(parsed.data.slug || parsed.data.title));
   const prisma = getPrisma();
   const created = await prisma.post.create({
     data: {
@@ -253,7 +273,7 @@ adminContentRouter.post('/events', requirePermission('content.write'), async (re
     res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid event' } });
     return;
   }
-  const slug = normalizeSlug(parsed.data.slug || `${parsed.data.title}-${Date.now().toString(36)}`);
+  const slug = await ensureUniqueSlug('event', normalizeSlug(parsed.data.slug || parsed.data.title));
   const prisma = getPrisma();
   const created = await prisma.event.create({
     data: {
