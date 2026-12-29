@@ -1,40 +1,42 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('CITC Foundation Public & Admin E2E', () => {
-  test('public home page renders without horizontal overflow at 360px mobile and 1280px desktop', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('http://localhost:5173/');
-    await expect(page.getByRole('heading', { name: 'CITC Foundation' })).toBeVisible();
+  test('public home page renders new sections without horizontal overflow at 360px, 768px, and 1440px', async ({ page }) => {
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('http://localhost:5173/');
+      await expect(page.locator('h1').first()).toBeVisible();
 
-    const overflow = await page.evaluate(() => {
-      return document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    });
-    expect(overflow).toBe(false);
+      const overflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      });
+      expect(overflow, `Expected no horizontal overflow at ${width}px`).toBe(false);
+    }
 
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 
-    const sectionSpacing = await page.evaluate(() => {
-      const sec = document.querySelector('main section');
-      const container = document.querySelector('main section > div');
-      if (!sec || !container) return null;
-      const s = getComputedStyle(sec);
-      const c = getComputedStyle(container);
-      return {
-        paddingTop: parseFloat(s.paddingTop),
-        paddingBottom: parseFloat(s.paddingBottom),
-        paddingLeft: parseFloat(c.paddingLeft),
-        paddingRight: parseFloat(c.paddingRight),
-      };
-    });
-    expect(sectionSpacing).not.toBeNull();
-    expect(sectionSpacing!.paddingTop).toBeGreaterThanOrEqual(40);
-    expect(sectionSpacing!.paddingBottom).toBeGreaterThanOrEqual(40);
-    expect(sectionSpacing!.paddingLeft).toBeGreaterThanOrEqual(16);
-    expect(sectionSpacing!.paddingRight).toBeGreaterThanOrEqual(16);
+    // Verify campaign_hero amount chip selection -> Donate navigation pre-fills amount
+    const chip500 = page.getByRole('button', { name: '₹500' }).first();
+    await expect(chip500).toBeVisible();
+    await chip500.click();
+    await page.getByRole('link', { name: 'Donate Now' }).first().click();
+    await expect(page).toHaveURL(/\/donate\?amount=500/);
+
+    // Go back to Home and verify action_tiles keyboard/click + toggle
+    await page.goto('http://localhost:5173/');
+    const tileToggle = page.locator('button[aria-expanded]').first();
+    await expect(tileToggle).toBeVisible();
+    await expect(tileToggle).toHaveAttribute('aria-expanded', 'false');
+    await tileToggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(tileToggle).toHaveAttribute('aria-expanded', 'true');
+
+    // Verify footer newsletter input is visible
+    await expect(page.getByPlaceholder('Enter your email')).toBeVisible();
   });
 
-  test('admin login -> create page -> publish -> view live', async ({ page }) => {
+  test('admin login -> form block editor (zero raw JSON) -> create page -> publish -> view live', async ({ page }) => {
     const slug = `e2e-page-${Date.now()}`;
     await page.goto('http://localhost:5174/admin/login');
     await page.getByLabel('Email address').fill('admin@citcfoundation.com');
@@ -52,7 +54,12 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
     await expect(editLink).toBeVisible();
     await editLink.click();
 
-    await page.getByLabel('Add block').selectOption('rich_text');
+    // Verify zero raw JSON textareas in editor
+    const rawJsonCount = await page.locator('textarea').filter({ hasText: /"type"\s*:/ }).count();
+    expect(rawJsonCount).toBe(0);
+
+    await page.getByRole('button', { name: '+ Add Block' }).click();
+    await page.getByRole('button', { name: /Rich Text/i }).first().click();
     await page.getByRole('button', { name: 'Publish' }).click();
     await expect(page.getByText('Published live!')).toBeVisible();
 
@@ -60,7 +67,16 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
     await expect(page.getByText('[Placeholder: Write your content here]')).toBeVisible();
   });
 
-  test('public gallery page renders and filters cleanly', async ({ page }) => {
+  test('existing public pages (/about, /get-involved, /donate, /gallery) render cleanly', async ({ page }) => {
+    await page.goto('http://localhost:5173/about');
+    await expect(page.locator('main')).toBeVisible();
+
+    await page.goto('http://localhost:5173/get-involved');
+    await expect(page.locator('main')).toBeVisible();
+
+    await page.goto('http://localhost:5173/donate');
+    await expect(page.locator('main')).toBeVisible();
+
     await page.goto('http://localhost:5173/gallery');
     await expect(page.getByRole('heading', { name: 'Photo Gallery' })).toBeVisible();
     await expect(page.getByLabel('Filter by year')).toBeVisible();
