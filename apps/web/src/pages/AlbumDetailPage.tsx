@@ -57,7 +57,7 @@ export function AlbumDetailPage() {
 
   return (
     <SiteLayout>
-      <main className="mx-auto max-w-[1200px] px-6 py-12">
+      <main className="mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <Link to="/gallery" className="text-sm font-semibold text-[var(--color-leaf)] hover:underline">
           ← Back to Gallery
         </Link>

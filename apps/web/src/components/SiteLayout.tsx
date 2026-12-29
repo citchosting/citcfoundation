@@ -90,7 +90,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       )}
 
       <header className="border-b border-black/10 bg-[var(--color-white)]">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-6 py-4">
+        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
           <Link to="/" className="text-lg font-bold tracking-tight text-[var(--color-ink)]">
             {siteSettings?.siteName ?? 'CITC Foundation'}
           </Link>
@@ -176,7 +176,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </div>
 
       <footer className="bg-[var(--color-ink)] text-white">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-6 py-12 md:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <p className="text-base font-bold">{siteSettings?.siteName ?? 'CITC Foundation'}</p>
             {footerSettings?.aboutText && (

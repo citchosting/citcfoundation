@@ -13,6 +13,25 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+
+    const sectionSpacing = await page.evaluate(() => {
+      const sec = document.querySelector('main section');
+      const container = document.querySelector('main section > div');
+      if (!sec || !container) return null;
+      const s = getComputedStyle(sec);
+      const c = getComputedStyle(container);
+      return {
+        paddingTop: parseFloat(s.paddingTop),
+        paddingBottom: parseFloat(s.paddingBottom),
+        paddingLeft: parseFloat(c.paddingLeft),
+        paddingRight: parseFloat(c.paddingRight),
+      };
+    });
+    expect(sectionSpacing).not.toBeNull();
+    expect(sectionSpacing!.paddingTop).toBeGreaterThanOrEqual(40);
+    expect(sectionSpacing!.paddingBottom).toBeGreaterThanOrEqual(40);
+    expect(sectionSpacing!.paddingLeft).toBeGreaterThanOrEqual(16);
+    expect(sectionSpacing!.paddingRight).toBeGreaterThanOrEqual(16);
   });
 
   test('admin login -> create page -> publish -> view live', async ({ page }) => {

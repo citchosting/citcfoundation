@@ -38,9 +38,9 @@ const BG_CLASSES: Record<Block['settings']['background'], string> = {
 };
 
 const SPACING_CLASSES: Record<Block['settings']['spacing'], string> = {
-  compact: 'py-8',
-  normal: 'py-14',
-  spacious: 'py-20',
+  compact: 'py-10 sm:py-12',
+  normal: 'py-14 sm:py-16',
+  spacious: 'py-16 sm:py-24',
 };
 
 function ActionLink({
@@ -94,7 +94,7 @@ export function BlockRenderer({
             className={`${BG_CLASSES[block.settings.background]} ${SPACING_CLASSES[block.settings.spacing]}`}
           >
             <div
-              className={`mx-auto max-w-[1200px] px-6 ${
+              className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 ${
                 block.settings.alignment === 'center' ? 'text-center' : 'text-left'
               }`}
             >
