@@ -168,14 +168,24 @@ export function SettingsPage() {
       {/* Header & Announcement */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
         <h2 className="text-base font-semibold text-[#14213D]">Header & Announcement Bar</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={Boolean(header.announcementEnabled)}
-            onChange={(e) => setHeader({ ...header, announcementEnabled: e.target.checked })}
-          />
-          Show announcement bar
-        </label>
+        <div className="flex flex-wrap gap-6">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={Boolean(header.stickyNavbar)}
+              onChange={(e) => setHeader({ ...header, stickyNavbar: e.target.checked })}
+            />
+            Sticky navbar (stays fixed at top while scrolling)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={Boolean(header.announcementEnabled)}
+              onChange={(e) => setHeader({ ...header, announcementEnabled: e.target.checked })}
+            />
+            Show announcement bar
+          </label>
+        </div>
         <input
           type="text"
           placeholder="Announcement text"

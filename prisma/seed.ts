@@ -40,6 +40,7 @@ async function main() {
       value: {
         announcementEnabled: false,
         announcementText: '',
+        stickyNavbar: false,
         primaryCtaLabel: 'Donate',
         primaryCtaPath: '/donate',
         secondaryCtaLabel: 'Volunteer',

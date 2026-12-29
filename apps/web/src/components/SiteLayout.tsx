@@ -9,6 +9,7 @@ export interface SiteContextData {
     header?: {
       announcementEnabled?: boolean;
       announcementText?: string;
+      stickyNavbar?: boolean;
       primaryCtaLabel?: string;
       primaryCtaPath?: string;
       secondaryCtaLabel?: string;
@@ -89,7 +90,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <header className="border-b border-black/10 bg-[var(--color-white)]">
+      <header
+        className={`border-b border-black/10 bg-[var(--color-white)] ${
+          headerSettings?.stickyNavbar ? 'sticky top-0 z-40 shadow-xs' : ''
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
           <Link to="/" className="text-lg font-bold tracking-tight text-[var(--color-ink)]">
             {siteSettings?.siteName ?? 'CITC Foundation'}
