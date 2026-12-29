@@ -12,9 +12,12 @@ export function sanitizeRichHtml(dirty: string): string {
       'i',
       'u',
       's',
+      'h1',
       'h2',
       'h3',
       'h4',
+      'h5',
+      'h6',
       'ul',
       'ol',
       'li',
@@ -23,9 +26,24 @@ export function sanitizeRichHtml(dirty: string): string {
       'code',
       'pre',
       'hr',
+      'span',
+      'mark',
+      'img',
     ],
     allowedAttributes: {
-      a: ['href', 'target', 'rel'],
+      a: ['href', 'target', 'rel', 'class'],
+      img: ['src', 'alt', 'class'],
+      span: ['style'],
+      mark: ['style', 'data-color'],
+    },
+    allowedStyles: {
+      span: {
+        color: [/^#[0-9a-f]{3,6}$/i, /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i],
+        'font-size': [/^\d+(?:\.\d+)?(?:px|rem|em)$/i],
+      },
+      mark: {
+        'background-color': [/^#[0-9a-f]{3,6}$/i, /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i],
+      },
     },
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   });

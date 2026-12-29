@@ -361,161 +361,25 @@ export function ContentPage() {
         ))}
       </div>
 
-      {/* Search & Status Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
-        <input
-          type="search"
-          placeholder={`Search ${TAB_LABELS[tab].toLowerCase()}...`}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="min-w-[200px] flex-1 rounded border border-slate-300 px-3 py-1.5 text-sm"
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'DRAFT' | 'PUBLISHED')}
-          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm"
-          aria-label="Filter by status"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="PUBLISHED">Published</option>
-          <option value="DRAFT">Draft</option>
-        </select>
-      </div>
-
-      {/* Content Table */}
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        {listQuery.isLoading ? (
-          <p className="p-5 text-sm text-slate-600">Loading...</p>
-        ) : !rows.length ? (
-          <p className="p-8 text-center text-sm text-slate-500">
-            No {TAB_LABELS[tab].toLowerCase()} match your filters.
-          </p>
-        ) : (
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
-              <tr>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-4 py-3">Details</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-medium text-slate-900">
-                    <div className="max-w-md truncate">{row.title || row.name || row.quote}</div>
-                    {row.slug && (
-                      <div className="text-xs font-normal text-slate-500">
-                        {getPublicUrlPrefix(tab)}
-                        {row.slug}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
-                    {tab === 'programs' && (row.summary || '—')}
-                    {tab === 'posts' && (
-                      <span>
-                        {typeof row.category === 'object' && row.category ? `${row.category.name} · ` : ''}
-                        {row.excerpt || '—'}
-                      </span>
-                    )}
-                    {tab === 'events' && (
-                      <span>
-                        {row.venue || 'TBA'} ·{' '}
-                        {row.startAt ? new Date(row.startAt).toLocaleDateString('en-IN') : ''}
-                      </span>
-                    )}
-                    {tab === 'team' && `${row.roleTitle ?? ''} (${row.group ?? 'TEAM'})`}
-                    {tab === 'testimonials' &&
-                      `${row.authorName ?? ''} ${row.consentOnFile ? '· Consent ✓' : '· No consent'}`}
-                    {tab === 'partners' && (row.websiteUrl || 'No website')}
-                    {tab === 'documents' &&
-                      `${typeof row.category === 'string' ? row.category : 'DOC'}${
-                        row.fiscalYear ? ` · ${row.fiscalYear}` : ''
-                      }`}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        row.status === 'PUBLISHED'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      {row.status}
-                    </span>
-                  </td>
-                  <td className="space-x-3 whitespace-nowrap px-4 py-3 text-right">
-                    {canWrite && (
-                      <button
-                        type="button"
-                        onClick={() => openEdit(row)}
-                        className="text-xs font-semibold text-[#14213D] hover:underline"
-                      >
-                        Edit
-                      </button>
-                    )}
-                    {canPublish &&
-                      (row.status !== 'PUBLISHED' ? (
-                        <button
-                          type="button"
-                          onClick={() => publishMutation.mutate({ id: row.id, action: 'publish' })}
-                          className="text-xs font-semibold text-[#1F6F4A] hover:underline"
-                        >
-                          Publish
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => publishMutation.mutate({ id: row.id, action: 'unpublish' })}
-                          className="text-xs font-medium text-amber-700 hover:underline"
-                        >
-                          Unpublish
-                        </button>
-                      ))}
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm('Delete this item?')) deleteMutation.mutate(row.id);
-                        }}
-                        className="text-xs text-red-600 hover:underline"
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* Create / Edit Modal */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingId ? `Edit ${TAB_LABELS[tab]}` : `Add ${TAB_LABELS[tab]}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        >
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <h2 className="text-base font-bold text-[#14213D]">
-                {editingId ? `Edit ${TAB_LABELS[tab].replace(/s$/, '')}` : `Add ${TAB_LABELS[tab].replace(/s$/, '')}`}
-              </h2>
+      {/* In-Page Create / Edit Form OR Table View */}
+      {modalOpen ? (
+        <div className="rounded-lg border border-slate-200 bg-white shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100"
+                className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                ✕
+                ← Back to {TAB_LABELS[tab]}
               </button>
+              <h2 className="text-base font-bold text-[#14213D]">
+                {editingId ? `Edit ${TAB_LABELS[tab].replace(/s$/, '')}` : `Add ${TAB_LABELS[tab].replace(/s$/, '')}`}
+              </h2>
             </div>
+          </div>
 
-            <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
+          <form onSubmit={handleSubmit} className="space-y-4 p-5 text-sm">
               {errorMsg && (
                 <div role="alert" className="rounded bg-red-50 px-3 py-2 text-xs text-red-700">
                   {errorMsg}
@@ -980,8 +844,141 @@ export function ContentPage() {
                 </button>
               </div>
             </form>
-          </div>
         </div>
+      ) : (
+        <>
+          {/* Search & Status Filter Bar */}
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
+            <input
+              type="search"
+              placeholder={`Search ${TAB_LABELS[tab].toLowerCase()}...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="min-w-[200px] flex-1 rounded border border-slate-300 px-3 py-1.5 text-sm"
+            />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'DRAFT' | 'PUBLISHED')}
+              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm"
+              aria-label="Filter by status"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="DRAFT">Draft</option>
+            </select>
+          </div>
+
+          {/* Content Table */}
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            {listQuery.isLoading ? (
+              <p className="p-5 text-sm text-slate-600">Loading...</p>
+            ) : !rows.length ? (
+              <p className="p-8 text-center text-sm text-slate-500">
+                No {TAB_LABELS[tab].toLowerCase()} match your filters.
+              </p>
+            ) : (
+              <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">Item</th>
+                    <th className="px-4 py-3">Details</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {rows.map((row) => (
+                    <tr key={row.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-medium text-slate-900">
+                        <div className="max-w-md truncate">{row.title || row.name || row.quote}</div>
+                        {row.slug && (
+                          <div className="text-xs font-normal text-slate-500">
+                            {getPublicUrlPrefix(tab)}
+                            {row.slug}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-600">
+                        {tab === 'programs' && (row.summary || '—')}
+                        {tab === 'posts' && (
+                          <span>
+                            {typeof row.category === 'object' && row.category ? `${row.category.name} · ` : ''}
+                            {row.excerpt || '—'}
+                          </span>
+                        )}
+                        {tab === 'events' && (
+                          <span>
+                            {row.venue || 'TBA'} ·{' '}
+                            {row.startAt ? new Date(row.startAt).toLocaleDateString('en-IN') : ''}
+                          </span>
+                        )}
+                        {tab === 'team' && `${row.roleTitle ?? ''} (${row.group ?? 'TEAM'})`}
+                        {tab === 'testimonials' &&
+                          `${row.authorName ?? ''} ${row.consentOnFile ? '· Consent ✓' : '· No consent'}`}
+                        {tab === 'partners' && (row.websiteUrl || 'No website')}
+                        {tab === 'documents' &&
+                          `${typeof row.category === 'string' ? row.category : 'DOC'}${
+                            row.fiscalYear ? ` · ${row.fiscalYear}` : ''
+                          }`}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            row.status === 'PUBLISHED'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                      </td>
+                      <td className="space-x-3 whitespace-nowrap px-4 py-3 text-right">
+                        {canWrite && (
+                          <button
+                            type="button"
+                            onClick={() => openEdit(row)}
+                            className="text-xs font-semibold text-[#14213D] hover:underline"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canPublish &&
+                          (row.status !== 'PUBLISHED' ? (
+                            <button
+                              type="button"
+                              onClick={() => publishMutation.mutate({ id: row.id, action: 'publish' })}
+                              className="text-xs font-semibold text-[#1F6F4A] hover:underline"
+                            >
+                              Publish
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => publishMutation.mutate({ id: row.id, action: 'unpublish' })}
+                              className="text-xs font-medium text-amber-700 hover:underline"
+                            >
+                              Unpublish
+                            </button>
+                          ))}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm('Delete this item?')) deleteMutation.mutate(row.id);
+                            }}
+                            className="text-xs text-red-600 hover:underline"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </>
       )}
     </div>
   );
