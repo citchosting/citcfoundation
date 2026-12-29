@@ -9,6 +9,8 @@ import { UsersPage } from './pages/UsersPage.js';
 import { AuditLogsPage } from './pages/AuditLogsPage.js';
 import { PlaceholderModulePage } from './pages/PlaceholderModulePage.js';
 import { MediaPage } from './pages/MediaPage.js';
+import { PagesListPage } from './pages/PagesListPage.js';
+import { PageEditorPage } from './pages/PageEditorPage.js';
 
 function ProtectedRoutes() {
   const { user, loading } = useAuth();
@@ -27,7 +29,8 @@ function ProtectedRoutes() {
     <AdminLayout>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/pages" element={<PlaceholderModulePage title="Pages" />} />
+        <Route path="/pages" element={<PagesListPage />} />
+        <Route path="/pages/:id" element={<PageEditorPage />} />
         <Route path="/gallery" element={<PlaceholderModulePage title="Gallery" />} />
         <Route path="/media" element={<MediaPage />} />
         <Route path="/content" element={<PlaceholderModulePage title="NGO Content" />} />
