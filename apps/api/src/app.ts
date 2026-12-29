@@ -4,7 +4,12 @@ import helmet from 'helmet';
 import pino from 'pino';
 import { pinoHttp } from 'pino-http';
 import { loadConfig } from '@citcf/config';
+import { requireAuth, requireCsrf } from './middleware/auth.js';
 import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { adminUsersRouter } from './routes/admin-users.js';
+import { adminAuditRouter } from './routes/admin-audit.js';
+import { adminDashboardRouter } from './routes/admin-dashboard.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -35,6 +40,12 @@ export function createApp(): Express {
   app.use(express.json({ limit: '2mb' }));
 
   app.use('/api/v1/health', healthRouter);
+  app.use('/api/v1/auth', authRouter);
+
+  app.use('/api/v1/admin', requireAuth, requireCsrf);
+  app.use('/api/v1/admin/dashboard', adminDashboardRouter);
+  app.use('/api/v1/admin/users', adminUsersRouter);
+  app.use('/api/v1/admin/audit-logs', adminAuditRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {

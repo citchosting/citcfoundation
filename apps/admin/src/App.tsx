@@ -1,10 +1,55 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext.js';
+import { AdminLayout } from './components/AdminLayout.js';
+import { LoginPage } from './pages/LoginPage.js';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage.js';
+import { ResetPasswordPage } from './pages/ResetPasswordPage.js';
+import { DashboardPage } from './pages/DashboardPage.js';
+import { UsersPage } from './pages/UsersPage.js';
+import { AuditLogsPage } from './pages/AuditLogsPage.js';
+import { PlaceholderModulePage } from './pages/PlaceholderModulePage.js';
+
+function ProtectedRoutes() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
+        Loading...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <AdminLayout>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/pages" element={<PlaceholderModulePage title="Pages" />} />
+        <Route path="/gallery" element={<PlaceholderModulePage title="Gallery" />} />
+        <Route path="/media" element={<PlaceholderModulePage title="Media Library" />} />
+        <Route path="/content" element={<PlaceholderModulePage title="NGO Content" />} />
+        <Route path="/menus" element={<PlaceholderModulePage title="Menus & Navigation" />} />
+        <Route path="/forms" element={<PlaceholderModulePage title="Forms & Inbox" />} />
+        <Route path="/settings" element={<PlaceholderModulePage title="Settings" />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/audit-logs" element={<AuditLogsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AdminLayout>
+  );
+}
+
 export function App() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">CITC Foundation Admin</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Admin shell initialized. Authentication and CMS modules will be added in Phase 2+.
-      </p>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/*" element={<ProtectedRoutes />} />
+      </Routes>
+    </AuthProvider>
   );
 }

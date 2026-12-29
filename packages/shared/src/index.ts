@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export * from './permissions.js';
+
 export const RoleSchema = z.enum(['SUPER_ADMIN', 'EDITOR', 'AUTHOR']);
 export type Role = z.infer<typeof RoleSchema>;
 
