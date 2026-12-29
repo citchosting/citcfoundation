@@ -492,4 +492,71 @@ export const BLOCK_FIELD_SCHEMAS: Record<BlockType, BlockEditorMeta> = {
       },
     ],
   },
+  our_impact: {
+    type: 'our_impact',
+    label: 'Our Impact',
+    icon: 'Award',
+    description: 'Dark section with 4 tinted stat cards and orange report button',
+    fields: [
+      { name: 'heading', label: 'Section Heading', kind: 'text', maxLength: 120, required: true },
+      {
+        name: 'stats',
+        label: 'Impact Stat Cards',
+        kind: 'repeater',
+        itemLabelField: 'figure',
+        maxItems: 8,
+        fields: [
+          {
+            name: 'icon',
+            label: 'Icon',
+            kind: 'choice',
+            options: [
+              { value: 'heart', label: 'Heart' },
+              { value: 'hand', label: 'Helping Hand' },
+              { value: 'users', label: 'People' },
+              { value: 'sparkles', label: 'Sparkles' },
+            ],
+          },
+          { name: 'figure', label: 'Figure (e.g. [Placeholder])', kind: 'text', maxLength: 60, required: true },
+          { name: 'description', label: 'Description', kind: 'textarea', maxLength: 200 },
+          {
+            name: 'tint',
+            label: 'Card Tint',
+            kind: 'choice',
+            options: [
+              { value: 'pink', label: 'Soft Pink' },
+              { value: 'mint', label: 'Soft Mint' },
+              { value: 'lavender', label: 'Soft Lavender' },
+              { value: 'rose', label: 'Soft Rose' },
+            ],
+          },
+        ],
+      },
+      { name: 'reportLabel', label: 'Report Button Label', kind: 'text', maxLength: 60 },
+      { name: 'reportUrl', label: 'Report Link', kind: 'link' },
+    ],
+  },
+  action_tiles: {
+    type: 'action_tiles',
+    label: 'Action Tiles',
+    icon: 'PlusSquare',
+    description: 'Photo tiles with + expand toggle for description and button',
+    fields: [
+      { name: 'heading', label: 'Section Heading', kind: 'text', maxLength: 140, required: true },
+      {
+        name: 'tiles',
+        label: 'Tiles (up to 6)',
+        kind: 'repeater',
+        itemLabelField: 'title',
+        maxItems: 9,
+        fields: [
+          { name: 'title', label: 'Tile Title', kind: 'text', maxLength: 100, required: true },
+          { name: 'description', label: 'Expanded Description', kind: 'textarea', maxLength: 300 },
+          { name: 'buttonLabel', label: 'Button Label', kind: 'text', maxLength: 40 },
+          { name: 'buttonUrl', label: 'Button Link', kind: 'link' },
+          { name: 'mediaId', label: 'Tile Photo', kind: 'image' },
+        ],
+      },
+    ],
+  },
 };

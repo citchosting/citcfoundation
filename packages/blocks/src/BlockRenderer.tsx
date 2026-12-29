@@ -501,24 +501,78 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
         </div>
       );
 
-    case 'latest_news':
+    case 'latest_news': {
+      const posts = (ctx.posts ?? []).slice(0, block.data.limit);
+      if (posts.length === 0) return null;
       return (
-        <div>
-          <h2 className="mb-6 text-2xl font-bold">{block.data.heading}</h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {(ctx.posts ?? []).slice(0, block.data.limit).map((p) => (
-              <a
-                key={p.id}
-                href={`/news/${p.slug}`}
-                className="block border-b border-black/10 pb-4 hover:opacity-80"
-              >
-                <h3 className="text-lg font-semibold">{p.title}</h3>
-                {p.excerpt && <p className="mt-2 text-sm opacity-80">{p.excerpt}</p>}
-              </a>
-            ))}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#F9A894] to-[var(--color-coral)] px-6 py-12 text-[var(--color-primary)] sm:px-10">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 400"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M-40,320 C320,260 660,180 1240,60"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="16"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <div className="relative z-10">
+            <h2 className="mb-8 text-center text-3xl font-extrabold sm:text-4xl">
+              {block.data.heading}
+            </h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {posts.map((p) => (
+                <article
+                  key={p.id}
+                  className="flex flex-col justify-between rounded-lg border border-white/70 bg-white/25 p-3 text-left backdrop-blur-[2px]"
+                >
+                  <div>
+                    <div className="aspect-[16/10] overflow-hidden rounded bg-white/40">
+                      {p.coverUrl && (
+                        <img
+                          src={p.coverUrl}
+                          alt={p.title}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                    <h3 className="mt-3 text-sm font-extrabold leading-snug">{p.title}</h3>
+                    {p.excerpt && <p className="mt-1.5 text-xs opacity-85">{p.excerpt}</p>}
+                  </div>
+                  <div className="mt-4">
+                    <a
+                      href={`/news/${p.slug}`}
+                      onClick={(e) => {
+                        if (ctx.onNavigate) {
+                          e.preventDefault();
+                          ctx.onNavigate(`/news/${p.slug}`);
+                        }
+                      }}
+                      className="inline-block rounded bg-white px-3 py-1.5 text-[11px] font-bold text-[var(--color-primary)] hover:opacity-90"
+                    >
+                      Learn More
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="mt-8 text-center">
+              <ActionLink
+                label="See all news"
+                url="/news-events"
+                onNavigate={ctx.onNavigate}
+              />
+            </div>
           </div>
         </div>
       );
+    }
 
     case 'upcoming_events':
       return (
@@ -583,15 +637,27 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
         </div>
       );
 
-    case 'partner_logos':
+    case 'partner_logos': {
+      const partners = (ctx.partners ?? []).slice(0, block.data.limit);
+      if (partners.length === 0) return null;
       return (
         <div>
-          <h2 className="mb-6 text-2xl font-bold">{block.data.heading}</h2>
-          <div className="flex flex-wrap items-center gap-8">
-            {(ctx.partners ?? []).slice(0, block.data.limit).map((p) => (
-              <div key={p.id} className="text-sm font-medium opacity-80">
+          <h2 className="mb-8 text-center text-3xl font-extrabold sm:text-4xl">
+            {block.data.heading}
+          </h2>
+          <div className="grid grid-cols-2 border-l border-t border-black/10 md:grid-cols-4">
+            {partners.map((p) => (
+              <div
+                key={p.id}
+                className="flex min-h-[110px] items-center justify-center border-b border-r border-black/10 bg-white/50 p-6 text-center text-sm font-semibold"
+              >
                 {p.logoUrl ? (
-                  <img src={p.logoUrl} alt={p.name} className="h-12 w-auto object-contain" loading="lazy" />
+                  <img
+                    src={p.logoUrl}
+                    alt={p.name}
+                    className="max-h-12 w-auto object-contain"
+                    loading="lazy"
+                  />
                 ) : (
                   <span>{p.name}</span>
                 )}
@@ -600,6 +666,7 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
           </div>
         </div>
       );
+    }
 
     case 'timeline':
       return (
@@ -874,5 +941,144 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
         </div>
       );
     }
+
+    case 'our_impact': {
+      const tintMap = {
+        pink: 'bg-[#F6D7DF]',
+        mint: 'bg-[#C8F6DF]',
+        lavender: 'bg-[#E6DFFF]',
+        rose: 'bg-[#FFC7D7]',
+      };
+      const iconMap = {
+        heart: Heart,
+        hand: HandHelping,
+        users: Users,
+        sparkles: Sparkles,
+      };
+      return (
+        <div className="relative overflow-hidden rounded-2xl bg-[var(--color-primary)] px-6 py-12 text-white sm:px-10">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 400"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M-40,360 C340,260 660,120 1240,40"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="16"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="relative z-10">
+            <h2 className="mb-8 text-center text-3xl font-extrabold sm:text-4xl">
+              {block.data.heading}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {block.data.stats.map((st, idx) => {
+                const Icon = iconMap[st.icon] ?? Heart;
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-md p-5 text-center text-[var(--color-primary)] ${
+                      tintMap[st.tint] ?? tintMap.pink
+                    }`}
+                  >
+                    <Icon className="mx-auto h-7 w-7 stroke-[1.75]" aria-hidden="true" />
+                    <p className="mt-3 text-xl font-extrabold">{st.figure}</p>
+                    {st.description && <p className="mt-1.5 text-xs opacity-85">{st.description}</p>}
+                  </div>
+                );
+              })}
+            </div>
+            {block.data.reportLabel && (
+              <div className="mt-8 text-center">
+                <a
+                  href={block.data.reportUrl || '/donate'}
+                  onClick={(e) => {
+                    if (ctx.onNavigate && (block.data.reportUrl || '').startsWith('/')) {
+                      e.preventDefault();
+                      ctx.onNavigate(block.data.reportUrl || '/donate');
+                    }
+                  }}
+                  className="inline-block rounded-md bg-[var(--color-orange)] px-5 py-2.5 text-xs font-bold text-[var(--color-primary)] hover:opacity-90"
+                >
+                  {block.data.reportLabel}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    case 'action_tiles':
+      return <ActionTilesView block={block} mediaMap={mediaMap} onNavigate={ctx.onNavigate} />;
   }
+}
+
+function ActionTilesView({
+  block,
+  mediaMap,
+  onNavigate,
+}: {
+  block: Extract<Block, { type: 'action_tiles' }>;
+  mediaMap: Record<string, ResolvedMedia>;
+  onNavigate?: (url: string) => void;
+}) {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+
+  return (
+    <div>
+      <h2 className="mx-auto mb-8 max-w-[18ch] text-center text-3xl font-extrabold leading-tight sm:text-4xl">
+        {block.data.heading}
+      </h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {block.data.tiles.map((tile, idx) => {
+          const m = tile.mediaId ? mediaMap[tile.mediaId] : undefined;
+          const isOpen = openIdx === idx;
+          return (
+            <div
+              key={idx}
+              className="rounded-lg border border-black/10 bg-white p-3 text-left text-[var(--color-primary)] shadow-xs"
+            >
+              <div className="aspect-[16/10] overflow-hidden rounded bg-[var(--color-cream)]">
+                {m?.variants.medium && (
+                  <img
+                    src={m.variants.medium}
+                    alt={m.altText || tile.title}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-extrabold">{tile.title}</h3>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${tile.title}`}
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-black/15 text-sm font-bold hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+                >
+                  {isOpen ? '−' : '+'}
+                </button>
+              </div>
+              {isOpen && (
+                <div className="mt-3 space-y-3 border-t border-black/10 pt-3">
+                  {tile.description && <p className="text-xs opacity-85">{tile.description}</p>}
+                  <ActionLink
+                    label={tile.buttonLabel || 'Learn More'}
+                    url={tile.buttonUrl || '/donate'}
+                    onNavigate={onNavigate}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }

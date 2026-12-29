@@ -361,6 +361,47 @@ export const GivingMosaicBlockSchema = z.object({
   }),
 });
 
+export const OurImpactBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('our_impact'),
+  data: z.object({
+    heading: z.string().min(1).max(120).default('Our Impact'),
+    stats: z
+      .array(
+        z.object({
+          icon: z.enum(['heart', 'hand', 'users', 'sparkles']).default('heart'),
+          figure: z.string().min(1).max(60),
+          description: z.string().max(200).default(''),
+          tint: z.enum(['pink', 'mint', 'lavender', 'rose']).default('pink'),
+        }),
+      )
+      .max(8)
+      .default([]),
+    reportLabel: z.string().max(60).default('See our latest Annual Report'),
+    reportUrl: z.string().max(300).default('/donate'),
+  }),
+});
+
+export const ActionTilesBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('action_tiles'),
+  data: z.object({
+    heading: z.string().min(1).max(140).default('What would you like to do today?'),
+    tiles: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(100),
+          description: z.string().max(300).default(''),
+          buttonLabel: z.string().max(40).default('Learn More'),
+          buttonUrl: z.string().max(200).default('/donate'),
+          mediaId: z.string().nullable().default(null),
+        }),
+      )
+      .max(9)
+      .default([]),
+  }),
+});
+
 export const BlockSchema = z.discriminatedUnion('type', [
   HeroBlockSchema,
   RichTextBlockSchema,
@@ -388,6 +429,8 @@ export const BlockSchema = z.discriminatedUnion('type', [
   CampaignHeroBlockSchema,
   CurrentCampaignsBlockSchema,
   GivingMosaicBlockSchema,
+  OurImpactBlockSchema,
+  ActionTilesBlockSchema,
 ]);
 
 export type Block = z.infer<typeof BlockSchema>;
@@ -449,4 +492,6 @@ export const BLOCK_CATALOG: BlockCatalogEntry[] = [
   },
   { type: 'current_campaigns', label: 'Current Campaigns', description: '3-column campaign cards with Donate button', defaultData: { heading: 'Current campaigns', limit: 3, pickedCampaignIds: [] } },
   { type: 'giving_mosaic', label: 'Giving Mosaic', description: '3-column alternating icon cards and photos', defaultData: { heading: '[Placeholder: Giving With Purpose]', items: [] } },
+  { type: 'our_impact', label: 'Our Impact', description: 'Dark section with 4 tinted stat cards and report button', defaultData: { heading: 'Our Impact', stats: [{ icon: 'users', figure: '[Placeholder]', description: 'Verified figure to be added', tint: 'pink' }], reportLabel: 'See our latest Annual Report', reportUrl: '/donate' } },
+  { type: 'action_tiles', label: 'Action Tiles', description: '6 photo tiles with expandable + details', defaultData: { heading: 'What would you like to do today?', tiles: [] } },
 ];
