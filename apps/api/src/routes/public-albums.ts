@@ -57,6 +57,7 @@ publicAlbumsRouter.get('/:slug', async (req, res) => {
     include: {
       program: { select: { id: true, title: true, slug: true } },
       items: {
+        where: { media: { consentOnFile: true, deletedAt: null } },
         orderBy: { sortOrder: 'asc' },
         include: {
           media: { select: { id: true, variants: true, altText: true, caption: true, width: true, height: true } },

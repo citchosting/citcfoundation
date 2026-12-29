@@ -145,6 +145,17 @@ adminAlbumsRouter.post('/:id/publish', requirePermission('albums.publish'), asyn
     .filter((i) => !i.media.consentOnFile)
     .map((i) => i.media.originalName);
 
+  if (unconsented.length > 0) {
+    res.status(400).json({
+      error: {
+        code: 'CONSENT_REQUIRED',
+        message: `Cannot publish album: ${unconsented.length} photo(s) do not have consent marked on file (${unconsented.slice(0, 3).join(', ')}).`,
+        details: unconsented,
+      },
+    });
+    return;
+  }
+
   const updated = await prisma.album.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: album.publishedAt ?? new Date() },
@@ -161,7 +172,7 @@ adminAlbumsRouter.post('/:id/publish', requirePermission('albums.publish'), asyn
 
   res.json({
     data: updated,
-    warnings: unconsented.length > 0 ? [`${unconsented.length} photo(s) do not have consent marked on file.`] : [],
+    warnings: [],
   });
 });
 

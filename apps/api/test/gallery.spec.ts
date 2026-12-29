@@ -34,7 +34,7 @@ describe('Gallery Albums & Items', () => {
     await disconnectPrisma();
   });
 
-  it('creates album, attaches uploaded photo, warns on missing consent when publishing, and serves publicly', async () => {
+  it('blocks publishing album without consent, then publishes and serves once consent is marked', async () => {
     const pngBuffer = await sharp({
       create: { width: 800, height: 600, channels: 3, background: { r: 20, g: 33, b: 61 } },
     })
@@ -64,11 +64,26 @@ describe('Gallery Albums & Items', () => {
       .send({ mediaIds: [mediaId] });
     expect(addItemsRes.status).toBe(201);
 
+    // Publish blocked while consentOnFile is false
+    const pubBlocked = await agent
+      .post(`/api/v1/admin/albums/${albumId}/publish`)
+      .set('X-CSRF-Token', csrfToken);
+    expect(pubBlocked.status).toBe(400);
+    expect(pubBlocked.body.error.code).toBe('CONSENT_REQUIRED');
+
+    // Mark consent on file
+    const consentRes = await agent
+      .patch(`/api/v1/admin/media/${mediaId}`)
+      .set('X-CSRF-Token', csrfToken)
+      .send({ consentOnFile: true });
+    expect(consentRes.status).toBe(200);
+
+    // Now publish succeeds
     const pubRes = await agent
       .post(`/api/v1/admin/albums/${albumId}/publish`)
       .set('X-CSRF-Token', csrfToken);
     expect(pubRes.status).toBe(200);
-    expect(pubRes.body.warnings.length).toBeGreaterThan(0);
+    expect(pubRes.body.warnings).toHaveLength(0);
 
     const listRes = await request(app).get('/api/v1/public/albums?year=2026');
     expect(listRes.status).toBe(200);

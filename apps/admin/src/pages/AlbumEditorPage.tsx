@@ -35,11 +35,13 @@ function SortablePhotoCard({
   item,
   checked,
   onToggleCheck,
+  onToggleConsent,
   onSaveMeta,
 }: {
   item: AlbumItemRow;
   checked: boolean;
   onToggleCheck: () => void;
+  onToggleConsent: (next: boolean) => void;
   onSaveMeta: (caption: string, altTextOverride: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: item.id });
@@ -75,9 +77,16 @@ function SortablePhotoCard({
         )}
       </div>
 
-      {!item.media.consentOnFile && (
-        <p className="text-[11px] font-medium text-amber-700">Consent not marked on file</p>
-      )}
+      <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
+        <input
+          type="checkbox"
+          checked={item.media.consentOnFile}
+          onChange={(e) => onToggleConsent(e.target.checked)}
+        />
+        <span className={item.media.consentOnFile ? 'text-emerald-700' : 'text-amber-700'}>
+          {item.media.consentOnFile ? 'Consent on file' : 'Consent not marked'}
+        </span>
+      </label>
 
       <input
         type="text"
@@ -114,6 +123,8 @@ export function AlbumEditorPage() {
   const [targetAlbumId, setTargetAlbumId] = useState('');
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadConsent, setUploadConsent] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
 
   const albumQuery = useQuery({
@@ -133,8 +144,12 @@ export function AlbumEditorPage() {
         method: 'POST',
       }),
     onSuccess: (res) => {
+      setPublishError(null);
       setWarnings(res.warnings ?? []);
       void queryClient.invalidateQueries({ queryKey: ['admin-album', id] });
+    },
+    onError: (err) => {
+      setPublishError(err instanceof Error ? err.message : 'Failed to publish album');
     },
   });
 
@@ -149,6 +164,7 @@ export function AlbumEditorPage() {
 
     for (const f of Array.from(files)) {
       const formData = new FormData();
+      if (uploadConsent) formData.append('consentOnFile', 'true');
       formData.append('files', f);
       try {
         const res = await apiFetch<{ data: { created: Array<{ id: string }> } }>(
@@ -227,7 +243,15 @@ export function AlbumEditorPage() {
           <p className="text-xs text-slate-500">Status: {album.status}</p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={uploadConsent}
+              onChange={(e) => setUploadConsent(e.target.checked)}
+            />
+            <span>Consent on file for uploads</span>
+          </label>
           <label className="cursor-pointer rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
             <span>{uploading ? 'Uploading...' : '+ Bulk Upload Photos'}</span>
             <input
@@ -238,6 +262,27 @@ export function AlbumEditorPage() {
               className="hidden"
             />
           </label>
+          {album.items.some((i) => !i.media.consentOnFile) && (
+            <button
+              type="button"
+              onClick={async () => {
+                const pending = album.items.filter((i) => !i.media.consentOnFile);
+                await Promise.all(
+                  pending.map((i) =>
+                    apiFetch(`/api/v1/admin/media/${i.mediaId}`, {
+                      method: 'PATCH',
+                      body: JSON.stringify({ consentOnFile: true }),
+                    }),
+                  ),
+                );
+                setPublishError(null);
+                void queryClient.invalidateQueries({ queryKey: ['admin-album', id] });
+              }}
+              className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+            >
+              Mark All Consent on File
+            </button>
+          )}
           {canPublish && (
             <button
               type="button"
@@ -249,6 +294,12 @@ export function AlbumEditorPage() {
           )}
         </div>
       </div>
+
+      {publishError && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {publishError}
+        </div>
+      )}
 
       {warnings.length > 0 && (
         <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
@@ -312,6 +363,14 @@ export function AlbumEditorPage() {
                     prev.includes(item.id) ? prev.filter((x) => x !== item.id) : [...prev, item.id],
                   )
                 }
+                onToggleConsent={async (next) => {
+                  await apiFetch(`/api/v1/admin/media/${item.mediaId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ consentOnFile: next }),
+                  });
+                  setPublishError(null);
+                  void queryClient.invalidateQueries({ queryKey: ['admin-album', id] });
+                }}
                 onSaveMeta={async (caption, altTextOverride) => {
                   await apiFetch(`/api/v1/admin/albums/${id}/items/${item.id}`, {
                     method: 'PATCH',

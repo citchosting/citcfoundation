@@ -107,6 +107,7 @@ adminMediaRouter.post(
     }
 
     const folderId = typeof req.body?.folderId === 'string' && req.body.folderId ? req.body.folderId : null;
+    const consentOnFile = req.body?.consentOnFile === 'true' || req.body?.consentOnFile === true;
     const prisma = getPrisma();
     const created = [];
     const errors: Array<{ originalName: string; message: string }> = [];
@@ -125,6 +126,7 @@ adminMediaRouter.post(
             width: processed.width,
             height: processed.height,
             variants: processed.variants,
+            consentOnFile,
             uploadedById: req.authUser?.id ?? null,
           },
         });
