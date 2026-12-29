@@ -24,7 +24,7 @@ export function PostDetailPage() {
     enabled: Boolean(slug),
     retry: false,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/public/posts/${encodeURIComponent(slug!)}`);
+      const res = await fetch(`/api/v1/public/content/posts/${encodeURIComponent(slug!)}`);
       if (!res.ok) throw new Error('Post not found');
       return (await res.json()) as PostDetailResponse;
     },

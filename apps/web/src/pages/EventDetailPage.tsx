@@ -23,7 +23,7 @@ export function EventDetailPage() {
     enabled: Boolean(slug),
     retry: false,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/public/events/${encodeURIComponent(slug!)}`);
+      const res = await fetch(`/api/v1/public/content/events/${encodeURIComponent(slug!)}`);
       if (!res.ok) throw new Error('Event not found');
       return (await res.json()) as EventDetailResponse;
     },

@@ -22,7 +22,7 @@ export function ProgramDetailPage() {
     enabled: Boolean(slug),
     retry: false,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/public/programs/${encodeURIComponent(slug!)}`);
+      const res = await fetch(`/api/v1/public/content/programs/${encodeURIComponent(slug!)}`);
       if (!res.ok) throw new Error('Program not found');
       return (await res.json()) as ProgramDetailResponse;
     },

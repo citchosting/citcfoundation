@@ -95,6 +95,21 @@ const TAB_LABELS: Record<Tab, string> = {
   documents: 'Documents',
 };
 
+function slugifyTitle(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getPublicUrlPrefix(tab: Tab): string {
+  if (tab === 'programs') return '/programs/';
+  if (tab === 'posts') return '/news/';
+  if (tab === 'events') return '/events/';
+  return '/';
+}
+
 function rowToForm(tab: Tab, row: ContentRow): FormState {
   return {
     ...EMPTY_FORM,
@@ -142,6 +157,7 @@ export function ContentPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'DRAFT' | 'PUBLISHED'>('ALL');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [slugTouched, setSlugTouched] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [newCatName, setNewCatName] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -275,6 +291,7 @@ export function ContentPage() {
 
   const openCreate = () => {
     setEditingId(null);
+    setSlugTouched(false);
     setForm(EMPTY_FORM);
     setErrorMsg(null);
     setModalOpen(true);
@@ -282,6 +299,7 @@ export function ContentPage() {
 
   const openEdit = (row: ContentRow) => {
     setEditingId(row.id);
+    setSlugTouched(true);
     setForm(rowToForm(tab, row));
     setErrorMsg(null);
     setModalOpen(true);
@@ -387,7 +405,12 @@ export function ContentPage() {
                 <tr key={row.id} className="hover:bg-slate-50/70">
                   <td className="px-4 py-3 font-medium text-slate-900">
                     <div className="max-w-md truncate">{row.title || row.name || row.quote}</div>
-                    {row.slug && <div className="text-xs font-normal text-slate-500">/{row.slug}</div>}
+                    {row.slug && (
+                      <div className="text-xs font-normal text-slate-500">
+                        {getPublicUrlPrefix(tab)}
+                        {row.slug}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-600">
                     {tab === 'programs' && (row.summary || '—')}
@@ -509,16 +532,28 @@ export function ContentPage() {
                         type="text"
                         required
                         value={form.title}
-                        onChange={(e) => setForm({ ...form, title: e.target.value })}
+                        onChange={(e) => {
+                          const nextTitle = e.target.value;
+                          setForm((prev) => ({
+                            ...prev,
+                            title: nextTitle,
+                            slug: !slugTouched ? slugifyTitle(nextTitle) : prev.slug,
+                          }));
+                        }}
                         className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700">Slug (optional)</label>
+                      <label className="block text-xs font-medium text-slate-700">
+                        URL Slug ({getPublicUrlPrefix(tab)}...)
+                      </label>
                       <input
                         type="text"
                         value={form.slug}
-                        onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                        onChange={(e) => {
+                          setSlugTouched(true);
+                          setForm({ ...form, slug: e.target.value });
+                        }}
                         className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5"
                       />
                     </div>
@@ -564,16 +599,28 @@ export function ContentPage() {
                         type="text"
                         required
                         value={form.title}
-                        onChange={(e) => setForm({ ...form, title: e.target.value })}
+                        onChange={(e) => {
+                          const nextTitle = e.target.value;
+                          setForm((prev) => ({
+                            ...prev,
+                            title: nextTitle,
+                            slug: !slugTouched ? slugifyTitle(nextTitle) : prev.slug,
+                          }));
+                        }}
                         className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700">Slug (optional)</label>
+                      <label className="block text-xs font-medium text-slate-700">
+                        URL Slug ({getPublicUrlPrefix(tab)}...)
+                      </label>
                       <input
                         type="text"
                         value={form.slug}
-                        onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                        onChange={(e) => {
+                          setSlugTouched(true);
+                          setForm({ ...form, slug: e.target.value });
+                        }}
                         className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5"
                       />
                     </div>

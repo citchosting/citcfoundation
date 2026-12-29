@@ -25,6 +25,7 @@ export function PagesListPage() {
   const [search, setSearch] = useState('');
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const canDelete = user ? hasPermission(user.role, 'pages.delete') : false;
@@ -48,6 +49,7 @@ export function PagesListPage() {
     onSuccess: () => {
       setTitle('');
       setSlug('');
+      setSlugTouched(false);
       setError(null);
       void queryClient.invalidateQueries({ queryKey: ['admin-pages'] });
     },
@@ -107,14 +109,29 @@ export function PagesListPage() {
               required
               placeholder="Page title (e.g. About Us)"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setTitle(next);
+                if (!slugTouched) {
+                  setSlug(
+                    next
+                      .toLowerCase()
+                      .trim()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, ''),
+                  );
+                }
+              }}
               className="min-w-[200px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
             <input
               type="text"
               placeholder="URL slug (e.g. about or programs/education)"
               value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
               className="min-w-[200px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
             <button
