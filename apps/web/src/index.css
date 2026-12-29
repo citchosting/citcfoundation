@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #14213D;
+  --color-leaf: #1F6F4A;
+  --color-marigold: #F2A900;
+  --color-mist: #EEF4F1;
+  --color-white: #FFFFFF;
+}

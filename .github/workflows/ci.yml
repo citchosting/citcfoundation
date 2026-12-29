@@ -1,0 +1,56 @@
+name: CITC Foundation CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: citc_foundation
+          POSTGRES_PASSWORD: citc_ci_password
+          POSTGRES_DB: citc_foundation
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U citc_foundation -d citc_foundation"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      APP_URL: http://localhost:4100
+      APP_PORT: 4100
+      DATABASE_URL: postgresql://citc_foundation:citc_ci_password@localhost:5432/citc_foundation
+      SESSION_SECRET: ci_session_secret_at_least_32_characters_long_12345
+      UPLOAD_DIR: ./uploads
+      MAX_UPLOAD_MB: 25
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      MAIL_FROM: CITC Foundation <noreply@citcfoundation.com>
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build

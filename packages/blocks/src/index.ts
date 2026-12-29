@@ -1,0 +1,1 @@
+export const BLOCK_REGISTRY_VERSION = 1;

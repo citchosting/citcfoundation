@@ -1,0 +1,41 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.1.0"
+  - "@turbo/darwin-64@2.11.18"
+  - "@turbo/darwin-arm64@2.11.18"
+  - "@turbo/linux-64@2.11.18"
+  - "@turbo/linux-arm64@2.11.18"
+  - "@turbo/windows-64@2.11.18"
+  - "@turbo/windows-arm64@2.11.18"
+  - "@typescript-eslint/eslint-plugin@8.79.0"
+  - "@typescript-eslint/parser@8.79.0"
+  - "@typescript-eslint/project-service@8.79.0"
+  - "@typescript-eslint/scope-manager@8.79.0"
+  - "@typescript-eslint/tsconfig-utils@8.79.0"
+  - "@typescript-eslint/type-utils@8.79.0"
+  - "@typescript-eslint/types@8.79.0"
+  - "@typescript-eslint/typescript-estree@8.79.0"
+  - "@typescript-eslint/utils@8.79.0"
+  - "@typescript-eslint/visitor-keys@8.79.0"
+  - tsx@4.23.17
+  - turbo@2.11.18
+  - typescript-eslint@8.79.0
+
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  "argon2": true
+  "esbuild": true
+  "prisma": true
+  "sharp": true
+
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - "argon2"
+  - "esbuild"
+  - "prisma"
+  - "sharp"

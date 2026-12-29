@@ -1,0 +1,45 @@
+{
+  "name": "citc-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx prisma/admin-create.ts",
+    "db:reset": "node -e \"if(process.env.NODE_ENV==='production'){console.error('REFUSED: db:reset cannot run in production');process.exit(1)}\" && prisma migrate reset"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "argon2": "0.45.3",
+    "dotenv": "18.0.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.10.0",
+    "@types/pg": "8.20.0",
+    "eslint": "9.39.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.17",
+    "turbo": "2.11.18",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

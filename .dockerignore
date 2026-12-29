@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+.git
+dist
+**/dist
+.turbo
+**/.turbo
+uploads
+generated
+playwright-report
+test-results
+.env
