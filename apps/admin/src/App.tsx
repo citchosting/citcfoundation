@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/DashboardPage.js';
 import { UsersPage } from './pages/UsersPage.js';
 import { AuditLogsPage } from './pages/AuditLogsPage.js';
 import { PlaceholderModulePage } from './pages/PlaceholderModulePage.js';
+import { MediaPage } from './pages/MediaPage.js';
 
 function ProtectedRoutes() {
   const { user, loading } = useAuth();
@@ -28,7 +29,7 @@ function ProtectedRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/pages" element={<PlaceholderModulePage title="Pages" />} />
         <Route path="/gallery" element={<PlaceholderModulePage title="Gallery" />} />
-        <Route path="/media" element={<PlaceholderModulePage title="Media Library" />} />
+        <Route path="/media" element={<MediaPage />} />
         <Route path="/content" element={<PlaceholderModulePage title="NGO Content" />} />
         <Route path="/menus" element={<PlaceholderModulePage title="Menus & Navigation" />} />
         <Route path="/forms" element={<PlaceholderModulePage title="Forms & Inbox" />} />

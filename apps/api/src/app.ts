@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -10,6 +11,7 @@ import { authRouter } from './routes/auth.js';
 import { adminUsersRouter } from './routes/admin-users.js';
 import { adminAuditRouter } from './routes/admin-audit.js';
 import { adminDashboardRouter } from './routes/admin-dashboard.js';
+import { adminMediaRouter } from './routes/admin-media.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -39,6 +41,18 @@ export function createApp(): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
 
+  // Serve only processed public uploads (never originals/)
+  app.use(
+    '/uploads',
+    express.static(join(config.UPLOAD_DIR, 'public'), {
+      maxAge: '365d',
+      immutable: true,
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
+    }),
+  );
+
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/auth', authRouter);
 
@@ -46,6 +60,7 @@ export function createApp(): Express {
   app.use('/api/v1/admin/dashboard', adminDashboardRouter);
   app.use('/api/v1/admin/users', adminUsersRouter);
   app.use('/api/v1/admin/audit-logs', adminAuditRouter);
+  app.use('/api/v1/admin/media', adminMediaRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {
