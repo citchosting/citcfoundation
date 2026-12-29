@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { SafeUrlSchema } from './urls.js';
 
 export const BlockSettingsSchema = z.object({
-  background: z.enum(['white', 'mist', 'ink', 'leaf']).default('white'),
+  background: z
+    .enum(['white', 'mist', 'ink', 'leaf', 'cream', 'primary', 'pink', 'butter', 'coral'])
+    .default('cream'),
   spacing: z.enum(['compact', 'normal', 'spacious']).default('normal'),
   alignment: z.enum(['left', 'center']).default('left'),
 });
@@ -290,6 +292,75 @@ export const SpacerBlockSchema = z.object({
   }),
 });
 
+export const HeadlineBannerBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('headline_banner'),
+  data: z.object({
+    headline: z.string().min(1).max(120),
+  }),
+});
+
+export const CampaignHeroBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('campaign_hero'),
+  data: z.object({
+    heading: z.string().min(1).max(160),
+    highlightedPart: z.string().max(120).default(''),
+    text: z.string().max(400).default(''),
+    mediaId: z.string().nullable().default(null),
+    campaignSlug: z.string().max(120).default(''),
+    cardTitle: z.string().min(1).max(120).default('Support This Campaign'),
+    amounts: z
+      .array(
+        z.object({
+          amount: z.number().int().positive().max(10000000),
+          label: z.string().min(1).max(20),
+        }),
+      )
+      .max(8)
+      .default([
+        { amount: 500, label: '₹500' },
+        { amount: 1000, label: '₹1,000' },
+        { amount: 2500, label: '₹2,500' },
+        { amount: 5000, label: '₹5,000' },
+      ]),
+    allowCustomAmount: z.boolean().default(true),
+    buttonLabel: z.string().min(1).max(40).default('Donate Now'),
+  }),
+});
+
+export const CurrentCampaignsBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('current_campaigns'),
+  data: z.object({
+    heading: z.string().min(1).max(120).default('Current campaigns'),
+    limit: z.number().int().min(1).max(12).default(3),
+    pickedCampaignIds: z.array(z.string()).default([]),
+  }),
+});
+
+export const GivingMosaicBlockSchema = z.object({
+  ...BaseBlock,
+  type: z.literal('giving_mosaic'),
+  data: z.object({
+    heading: z.string().min(1).max(140).default('Giving With Purpose'),
+    items: z
+      .array(
+        z.object({
+          kind: z.enum(['card', 'photo']).default('card'),
+          icon: z.enum(['heart', 'hand', 'shield', 'users', 'sparkles']).default('heart'),
+          title: z.string().max(100).default(''),
+          text: z.string().max(300).default(''),
+          buttonLabel: z.string().max(40).default(''),
+          buttonUrl: z.string().max(200).default('/donate'),
+          mediaId: z.string().nullable().default(null),
+        }),
+      )
+      .max(12)
+      .default([]),
+  }),
+});
+
 export const BlockSchema = z.discriminatedUnion('type', [
   HeroBlockSchema,
   RichTextBlockSchema,
@@ -313,6 +384,10 @@ export const BlockSchema = z.discriminatedUnion('type', [
   FormBlockSchema,
   MapBlockSchema,
   SpacerBlockSchema,
+  HeadlineBannerBlockSchema,
+  CampaignHeroBlockSchema,
+  CurrentCampaignsBlockSchema,
+  GivingMosaicBlockSchema,
 ]);
 
 export type Block = z.infer<typeof BlockSchema>;
@@ -350,4 +425,28 @@ export const BLOCK_CATALOG: BlockCatalogEntry[] = [
   { type: 'form', label: 'Form', description: 'Embed a CMS form (contact, volunteer)', defaultData: { formKey: 'contact', heading: 'Send a Message', intro: '' } },
   { type: 'map', label: 'Map & Address', description: 'Office address and optional map embed', defaultData: { heading: 'Visit Us', address: '[Placeholder: Office address]' } },
   { type: 'spacer', label: 'Spacer', description: 'Vertical breathing room', defaultData: { size: 'md' } },
+  { type: 'headline_banner', label: 'Headline Banner', description: 'Huge centered uppercase banner line', defaultData: { headline: '[Placeholder: WHERE COMPASSION MEETS ACTION]' } },
+  {
+    type: 'campaign_hero',
+    label: 'Campaign Hero',
+    description: 'Dark maroon rounded panel with cut-out photo and donation card',
+    defaultData: {
+      heading: '[PLACEHOLDER: EVERY CONTRIBUTION COUNTS]',
+      highlightedPart: '[PLACEHOLDER: SUPPORT TODAY]',
+      text: '[Placeholder: Short description of the featured appeal.]',
+      mediaId: null,
+      campaignSlug: '',
+      cardTitle: '[Placeholder: Featured Appeal]',
+      amounts: [
+        { amount: 500, label: '₹500' },
+        { amount: 1000, label: '₹1,000' },
+        { amount: 2500, label: '₹2,500' },
+        { amount: 5000, label: '₹5,000' },
+      ],
+      allowCustomAmount: true,
+      buttonLabel: 'Donate Now',
+    },
+  },
+  { type: 'current_campaigns', label: 'Current Campaigns', description: '3-column campaign cards with Donate button', defaultData: { heading: 'Current campaigns', limit: 3, pickedCampaignIds: [] } },
+  { type: 'giving_mosaic', label: 'Giving Mosaic', description: '3-column alternating icon cards and photos', defaultData: { heading: '[Placeholder: Giving With Purpose]', items: [] } },
 ];

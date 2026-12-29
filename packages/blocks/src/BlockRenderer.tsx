@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Heart, HandHelping, ShieldCheck, Users, Sparkles } from 'lucide-react';
 import type { Block } from '@citcf/shared';
 
 export interface ResolvedMedia {
@@ -17,6 +18,7 @@ export interface ResolvedBlockContext {
   testimonials?: Array<{ id: string; quote: string; authorName: string; authorRole: string; photoUrl?: string }>;
   partners?: Array<{ id: string; name: string; websiteUrl?: string | null; logoUrl?: string }>;
   documents?: Array<{ id: string; title: string; category: string; fiscalYear?: string | null; fileUrl?: string }>;
+  campaigns?: Array<{ id: string; title: string; slug: string; summary: string; coverUrl?: string }>;
   donate?: {
     bankName?: string;
     accountName?: string;
@@ -35,6 +37,11 @@ const BG_CLASSES: Record<Block['settings']['background'], string> = {
   mist: 'bg-[var(--color-mist)] text-[var(--color-ink)]',
   ink: 'bg-[var(--color-ink)] text-[var(--color-white)]',
   leaf: 'bg-[var(--color-leaf)] text-[var(--color-white)]',
+  cream: 'bg-[var(--color-cream)] text-[var(--color-primary)]',
+  primary: 'bg-[var(--color-primary)] text-white',
+  pink: 'bg-[var(--color-pink)] text-[var(--color-primary)]',
+  butter: 'bg-[var(--color-butter)] text-[var(--color-primary)]',
+  coral: 'bg-[var(--color-coral)] text-[var(--color-primary)]',
 };
 
 const SPACING_CLASSES: Record<Block['settings']['spacing'], string> = {
@@ -109,6 +116,151 @@ export function BlockRenderer({
             </div>
           </section>
         ))}
+    </div>
+  );
+}
+
+function CampaignHeroView({
+  block,
+  mediaMap,
+  onNavigate,
+}: {
+  block: Extract<Block, { type: 'campaign_hero' }>;
+  mediaMap: Record<string, ResolvedMedia>;
+  onNavigate?: (url: string) => void;
+}) {
+  const defaultAmount = block.data.amounts[0]?.amount ?? 500;
+  const [selectedAmount, setSelectedAmount] = useState<number>(defaultAmount);
+  const [customMode, setCustomMode] = useState(false);
+  const [customValue, setCustomValue] = useState('');
+  const m = block.data.mediaId ? mediaMap[block.data.mediaId] : undefined;
+
+  const finalAmount = customMode ? Number(customValue) || defaultAmount : selectedAmount;
+  const donateUrl = `/donate?amount=${encodeURIComponent(String(finalAmount))}${
+    block.data.campaignSlug ? `&campaign=${encodeURIComponent(block.data.campaignSlug)}` : ''
+  }`;
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-[var(--color-primary)] px-6 py-8 text-white sm:px-10 sm:py-10">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1200 400"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M-40,340 C260,120 520,380 860,160 C1020,60 1140,120 1240,40"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="18"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <div className="relative z-10 grid items-center gap-8 md:grid-cols-12">
+        {/* Left: Headline & Text */}
+        <div className="md:col-span-5">
+          <h2 className="text-3xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-5xl">
+            {block.data.heading}{' '}
+            {block.data.highlightedPart && (
+              <span className="text-[var(--color-pink)]">{block.data.highlightedPart}</span>
+            )}
+          </h2>
+          {block.data.text && (
+            <p className="mt-4 max-w-[44ch] text-sm leading-relaxed text-white/90 sm:text-base">
+              {block.data.text}
+            </p>
+          )}
+        </div>
+
+        {/* Center: Cut-out Person PNG (transparency preserved) */}
+        <div className="flex justify-center md:col-span-3">
+          {m?.variants.medium || m?.variants.large ? (
+            <img
+              src={m.variants.medium || m.variants.large}
+              alt={m.altText || block.data.heading}
+              className="max-h-72 w-auto object-contain"
+            />
+          ) : (
+            <div className="flex h-56 w-44 items-center justify-center rounded-lg border border-white/20 bg-white/5 text-center text-xs text-white/60">
+              [Hero photo placeholder]
+            </div>
+          )}
+        </div>
+
+        {/* Right: Cream Donation Card */}
+        <div className="rounded-xl bg-[var(--color-cream)] p-5 text-[var(--color-primary)] shadow-lg md:col-span-4">
+          <h3 className="text-base font-extrabold leading-snug">{block.data.cardTitle}</h3>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {block.data.amounts.map((item) => {
+              const active = !customMode && selectedAmount === item.amount;
+              return (
+                <button
+                  key={`${item.amount}-${item.label}`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setCustomMode(false);
+                    setSelectedAmount(item.amount);
+                  }}
+                  className={`rounded-md px-2 py-2 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] ${
+                    active
+                      ? 'bg-[var(--color-primary)] text-white'
+                      : 'bg-[var(--color-butter)] text-[var(--color-primary)] hover:opacity-90'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+            {block.data.allowCustomAmount && (
+              <button
+                type="button"
+                aria-pressed={customMode}
+                onClick={() => setCustomMode(true)}
+                className={`col-span-2 rounded-md px-2 py-2 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] ${
+                  customMode
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'bg-[var(--color-butter)] text-[var(--color-primary)] hover:opacity-90'
+                }`}
+              >
+                Other Amount
+              </button>
+            )}
+          </div>
+
+          {customMode && (
+            <div className="mt-3">
+              <label className="sr-only" htmlFor="custom-hero-amount">
+                Custom amount
+              </label>
+              <input
+                id="custom-hero-amount"
+                type="number"
+                min={1}
+                placeholder="Enter amount"
+                value={customValue}
+                onChange={(e) => setCustomValue(e.target.value)}
+                className="w-full rounded-md border border-black/20 bg-white px-3 py-2 text-sm text-[var(--color-primary)]"
+              />
+            </div>
+          )}
+
+          <a
+            href={donateUrl}
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate(donateUrl);
+              }
+            }}
+            className="mt-4 block w-full rounded-md bg-[var(--color-primary)] px-4 py-2.5 text-center text-xs font-bold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          >
+            {block.data.buttonLabel}
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
@@ -609,5 +761,118 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
           aria-hidden="true"
         />
       );
+
+    case 'headline_banner':
+      return (
+        <h1 className="text-center text-4xl font-extrabold uppercase tracking-tight sm:text-6xl lg:text-7xl">
+          {block.data.headline}
+        </h1>
+      );
+
+    case 'campaign_hero':
+      return (
+        <CampaignHeroView
+          block={block}
+          mediaMap={mediaMap}
+          onNavigate={ctx.onNavigate}
+        />
+      );
+
+    case 'current_campaigns': {
+      const list = (ctx.campaigns ?? []).slice(0, block.data.limit);
+      if (list.length === 0) return null;
+      return (
+        <div>
+          <h2 className="mb-8 text-2xl font-extrabold sm:text-3xl">{block.data.heading}</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {list.map((c) => (
+              <div
+                key={c.id}
+                className="flex flex-col overflow-hidden rounded-lg border border-black/10 bg-white p-3 text-center text-[var(--color-primary)] shadow-xs"
+              >
+                <div className="aspect-[16/10] overflow-hidden rounded bg-[var(--color-cream)]">
+                  {c.coverUrl && (
+                    <img
+                      src={c.coverUrl}
+                      alt={c.title}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+                <h3 className="mt-4 flex-1 text-base font-extrabold">{c.title}</h3>
+                <div className="mt-4">
+                  <ActionLink
+                    label="Donate Now"
+                    url={`/donate?campaign=${encodeURIComponent(c.slug)}`}
+                    onNavigate={ctx.onNavigate}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    case 'giving_mosaic': {
+      const iconMap = {
+        heart: Heart,
+        hand: HandHelping,
+        shield: ShieldCheck,
+        users: Users,
+        sparkles: Sparkles,
+      };
+      return (
+        <div>
+          <h2 className="mb-8 text-center text-3xl font-extrabold sm:text-4xl">
+            {block.data.heading}
+          </h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {block.data.items.map((item, idx) => {
+              if (item.kind === 'photo') {
+                const m = item.mediaId ? mediaMap[item.mediaId] : undefined;
+                return (
+                  <div key={idx} className="overflow-hidden rounded-lg bg-white/50">
+                    {m?.variants.medium && (
+                      <img
+                        src={m.variants.medium}
+                        alt={m.altText || item.title || 'Community impact'}
+                        className="h-full min-h-[220px] w-full object-cover"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                );
+              }
+              const Icon = iconMap[item.icon] ?? Heart;
+              return (
+                <div
+                  key={idx}
+                  className="flex flex-col justify-between rounded-lg bg-white p-6 text-left text-[var(--color-primary)] shadow-xs"
+                >
+                  <div>
+                    <Icon className="h-7 w-7 stroke-[1.75]" aria-hidden="true" />
+                    <h3 className="mt-4 text-lg font-extrabold leading-snug">{item.title}</h3>
+                    {item.text && (
+                      <p className="mt-2 text-xs leading-relaxed opacity-80">{item.text}</p>
+                    )}
+                  </div>
+                  {item.buttonLabel && (
+                    <div className="mt-5">
+                      <ActionLink
+                        label={item.buttonLabel}
+                        url={item.buttonUrl || '/donate'}
+                        onNavigate={ctx.onNavigate}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
   }
 }

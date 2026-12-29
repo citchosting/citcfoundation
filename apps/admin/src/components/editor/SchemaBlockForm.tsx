@@ -12,7 +12,12 @@ import { MediaPickerField } from './MediaPickerModal.js';
 import { LinkPicker } from './LinkPicker.js';
 
 const BACKGROUND_SWATCHES: Array<{ value: Block['settings']['background']; label: string; color: string }> = [
+  { value: 'cream', label: 'Cream', color: '#FFF5DA' },
+  { value: 'primary', label: 'Primary', color: '#3D0019' },
   { value: 'white', label: 'White', color: '#FFFFFF' },
+  { value: 'pink', label: 'Pink', color: '#F5A9C0' },
+  { value: 'butter', label: 'Butter', color: '#FFE494' },
+  { value: 'coral', label: 'Coral', color: '#F98E75' },
   { value: 'mist', label: 'Mist', color: '#EEF4F1' },
   { value: 'ink', label: 'Ink', color: '#14213D' },
   { value: 'leaf', label: 'Leaf', color: '#1F6F4A' },

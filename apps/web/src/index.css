@@ -2,10 +2,16 @@
 @source "../../../packages/blocks/src";
 
 :root {
-  --color-ink: #14213D;
-  --color-leaf: #1F6F4A;
-  --color-marigold: #F2A900;
-  --color-mist: #EEF4F1;
+  --color-primary: #3D0019;
+  --color-cream: #FFF5DA;
+  --color-pink: #F5A9C0;
+  --color-butter: #FFE494;
+  --color-coral: #F98E75;
+  --color-orange: #F59A55;
+  --color-ink: #3D0019;
+  --color-leaf: #3D0019;
+  --color-marigold: #FFE494;
+  --color-mist: #FFF5DA;
   --color-white: #FFFFFF;
 }
 
@@ -13,12 +19,14 @@ body {
   font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
   font-size: 1rem;
   line-height: 1.65;
-  color: var(--color-ink);
-  background-color: var(--color-white);
+  color: var(--color-primary);
+  background-color: var(--color-cream);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Anek Latin', 'Noto Sans', system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 78%;
 }
 
 .prose h1 {

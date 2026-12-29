@@ -403,4 +403,93 @@ export const BLOCK_FIELD_SCHEMAS: Record<BlockType, BlockEditorMeta> = {
       },
     ],
   },
+  headline_banner: {
+    type: 'headline_banner',
+    label: 'Headline Banner',
+    icon: 'Type',
+    description: 'Huge centered uppercase display headline',
+    fields: [
+      { name: 'headline', label: 'Headline', kind: 'text', maxLength: 120, required: true },
+    ],
+  },
+  campaign_hero: {
+    type: 'campaign_hero',
+    label: 'Campaign Hero',
+    icon: 'Heart',
+    description: 'Rounded primary panel with highlighted headline, cut-out PNG, and donation card',
+    fields: [
+      { name: 'heading', label: 'Main Heading', kind: 'text', maxLength: 160, required: true },
+      { name: 'highlightedPart', label: 'Pink Highlighted Text', kind: 'text', maxLength: 120 },
+      { name: 'text', label: 'Supporting Text', kind: 'textarea', maxLength: 400 },
+      { name: 'mediaId', label: 'Cut-out Person Photo (Transparent PNG)', kind: 'image', help: 'Transparent PNG recommended; transparency is preserved.' },
+      { name: 'cardTitle', label: 'Donation Card Title', kind: 'text', maxLength: 120, required: true },
+      {
+        name: 'amounts',
+        label: 'Suggested Amounts',
+        kind: 'repeater',
+        itemLabelField: 'label',
+        maxItems: 8,
+        fields: [
+          { name: 'amount', label: 'Numeric Amount', kind: 'number', min: 1, max: 10000000 },
+          { name: 'label', label: 'Display Label (e.g. ₹500)', kind: 'text', maxLength: 20, required: true },
+        ],
+      },
+      { name: 'allowCustomAmount', label: 'Allow "Other Amount" input', kind: 'toggle' },
+      { name: 'buttonLabel', label: 'Donate Button Label', kind: 'text', maxLength: 40, required: true },
+    ],
+  },
+  current_campaigns: {
+    type: 'current_campaigns',
+    label: 'Current Campaigns',
+    icon: 'LayoutGrid',
+    description: '3-column campaign cards with Donate Now button',
+    fields: [
+      { name: 'heading', label: 'Section Heading', kind: 'text', maxLength: 120, required: true },
+      { name: 'limit', label: 'Show Latest N Campaigns', kind: 'number', min: 1, max: 12 },
+    ],
+  },
+  giving_mosaic: {
+    type: 'giving_mosaic',
+    label: 'Giving Mosaic',
+    icon: 'Grid',
+    description: '3-column grid alternating icon cards and photographs',
+    fields: [
+      { name: 'heading', label: 'Section Heading', kind: 'text', maxLength: 140, required: true },
+      {
+        name: 'items',
+        label: 'Mosaic Tiles',
+        kind: 'repeater',
+        itemLabelField: 'title',
+        maxItems: 12,
+        fields: [
+          {
+            name: 'kind',
+            label: 'Tile Type',
+            kind: 'choice',
+            options: [
+              { value: 'card', label: 'Icon Card' },
+              { value: 'photo', label: 'Full Photo' },
+            ],
+          },
+          {
+            name: 'icon',
+            label: 'Icon (for Card)',
+            kind: 'choice',
+            options: [
+              { value: 'heart', label: 'Heart' },
+              { value: 'hand', label: 'Helping Hand' },
+              { value: 'shield', label: 'Shield' },
+              { value: 'users', label: 'Community' },
+              { value: 'sparkles', label: 'Sparkles' },
+            ],
+          },
+          { name: 'title', label: 'Card Title', kind: 'text', maxLength: 100 },
+          { name: 'text', label: 'Card Text', kind: 'textarea', maxLength: 300 },
+          { name: 'buttonLabel', label: 'Button Label', kind: 'text', maxLength: 40 },
+          { name: 'buttonUrl', label: 'Button Link', kind: 'link' },
+          { name: 'mediaId', label: 'Photo (for Photo Tile)', kind: 'image' },
+        ],
+      },
+    ],
+  },
 };

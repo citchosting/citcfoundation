@@ -431,6 +431,9 @@ importers:
       '@citcf/shared':
         specifier: workspace:*
         version: link:../shared
+      lucide-react:
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.1.1)(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
