@@ -6,6 +6,7 @@ import { BlockRenderer, type ResolvedBlockContext } from '@citcf/blocks';
 import { SiteLayout } from './components/SiteLayout.js';
 import { GalleryListPage } from './pages/GalleryListPage.js';
 import { AlbumDetailPage } from './pages/AlbumDetailPage.js';
+import { PublicForm } from './components/PublicForm.js';
 
 interface PublicPageResponse {
   data?: {
@@ -79,7 +80,11 @@ export function DynamicCmsPage() {
       <main>
         <BlockRenderer
           blocks={data.data.page.blocks}
-          context={{ ...data.data.context, onNavigate: (url) => navigate(url) }}
+          context={{
+            ...data.data.context,
+            onNavigate: (url) => navigate(url),
+            renderForm: (formKey) => <PublicForm formKey={formKey} />,
+          }}
         />
       </main>
     </SiteLayout>

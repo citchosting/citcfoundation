@@ -7,7 +7,6 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage.js';
 import { DashboardPage } from './pages/DashboardPage.js';
 import { UsersPage } from './pages/UsersPage.js';
 import { AuditLogsPage } from './pages/AuditLogsPage.js';
-import { PlaceholderModulePage } from './pages/PlaceholderModulePage.js';
 import { MediaPage } from './pages/MediaPage.js';
 import { PagesListPage } from './pages/PagesListPage.js';
 import { PageEditorPage } from './pages/PageEditorPage.js';
@@ -15,6 +14,8 @@ import { MenusPage } from './pages/MenusPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 import { GalleryPage } from './pages/GalleryPage.js';
 import { AlbumEditorPage } from './pages/AlbumEditorPage.js';
+import { ContentPage } from './pages/ContentPage.js';
+import { FormsPage } from './pages/FormsPage.js';
 
 function ProtectedRoutes() {
   const { user, loading } = useAuth();
@@ -38,9 +39,9 @@ function ProtectedRoutes() {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/gallery/:id" element={<AlbumEditorPage />} />
         <Route path="/media" element={<MediaPage />} />
-        <Route path="/content" element={<PlaceholderModulePage title="NGO Content" />} />
+        <Route path="/content" element={<ContentPage />} />
         <Route path="/menus" element={<MenusPage />} />
-        <Route path="/forms" element={<PlaceholderModulePage title="Forms & Inbox" />} />
+        <Route path="/forms" element={<FormsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/audit-logs" element={<AuditLogsPage />} />

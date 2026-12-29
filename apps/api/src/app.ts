@@ -20,6 +20,10 @@ import { adminSettingsRouter } from './routes/admin-settings.js';
 import { adminRedirectsRouter } from './routes/admin-redirects.js';
 import { adminAlbumsRouter } from './routes/admin-albums.js';
 import { publicAlbumsRouter } from './routes/public-albums.js';
+import { adminContentRouter } from './routes/admin-content.js';
+import { publicContentRouter } from './routes/public-content.js';
+import { adminFormsRouter } from './routes/admin-forms.js';
+import { publicFormsRouter } from './routes/public-forms.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -65,6 +69,8 @@ export function createApp(): Express {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/public/pages', publicPagesRouter);
   app.use('/api/v1/public/albums', publicAlbumsRouter);
+  app.use('/api/v1/public/content', publicContentRouter);
+  app.use('/api/v1/public/forms', publicFormsRouter);
   app.use('/api/v1/public', publicSiteRouter);
 
   app.use('/api/v1/admin', requireAuth, requireCsrf);
@@ -77,6 +83,8 @@ export function createApp(): Express {
   app.use('/api/v1/admin/settings', adminSettingsRouter);
   app.use('/api/v1/admin/redirects', adminRedirectsRouter);
   app.use('/api/v1/admin/albums', adminAlbumsRouter);
+  app.use('/api/v1/admin/content', adminContentRouter);
+  app.use('/api/v1/admin/forms', adminFormsRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {
