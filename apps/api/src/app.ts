@@ -14,6 +14,10 @@ import { adminDashboardRouter } from './routes/admin-dashboard.js';
 import { adminMediaRouter } from './routes/admin-media.js';
 import { adminPagesRouter } from './routes/admin-pages.js';
 import { publicPagesRouter } from './routes/public-pages.js';
+import { publicSiteRouter } from './routes/public-site.js';
+import { adminMenusRouter } from './routes/admin-menus.js';
+import { adminSettingsRouter } from './routes/admin-settings.js';
+import { adminRedirectsRouter } from './routes/admin-redirects.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -58,6 +62,7 @@ export function createApp(): Express {
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/public/pages', publicPagesRouter);
+  app.use('/api/v1/public', publicSiteRouter);
 
   app.use('/api/v1/admin', requireAuth, requireCsrf);
   app.use('/api/v1/admin/dashboard', adminDashboardRouter);
@@ -65,6 +70,9 @@ export function createApp(): Express {
   app.use('/api/v1/admin/audit-logs', adminAuditRouter);
   app.use('/api/v1/admin/media', adminMediaRouter);
   app.use('/api/v1/admin/pages', adminPagesRouter);
+  app.use('/api/v1/admin/menus', adminMenusRouter);
+  app.use('/api/v1/admin/settings', adminSettingsRouter);
+  app.use('/api/v1/admin/redirects', adminRedirectsRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {
