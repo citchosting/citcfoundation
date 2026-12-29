@@ -261,6 +261,15 @@ export const FormBlockSchema = z.object({
     formKey: z.string().min(1).max(60),
     heading: z.string().max(160).default(''),
     intro: z.string().max(400).default(''),
+    collagePhotos: z
+      .array(
+        z.object({
+          mediaId: z.string().nullable().default(null),
+          caption: z.string().max(120).default(''),
+        }),
+      )
+      .max(8)
+      .default([]),
   }),
 });
 

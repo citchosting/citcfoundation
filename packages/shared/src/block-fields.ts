@@ -372,6 +372,17 @@ export const BLOCK_FIELD_SCHEMAS: Record<BlockType, BlockEditorMeta> = {
       { name: 'formKey', label: 'Form Key (e.g. contact, volunteer)', kind: 'text', maxLength: 60, required: true },
       { name: 'heading', label: 'Heading', kind: 'text', maxLength: 160 },
       { name: 'intro', label: 'Introduction', kind: 'textarea', maxLength: 400 },
+      {
+        name: 'collagePhotos',
+        label: 'Photo Collage Grid (up to 8 photos for non-contact forms)',
+        kind: 'repeater',
+        itemLabelField: 'caption',
+        maxItems: 8,
+        fields: [
+          { name: 'mediaId', label: 'Photo', kind: 'image', accept: 'image' },
+          { name: 'caption', label: 'Label / Alt Text', kind: 'text', maxLength: 120 },
+        ],
+      },
     ],
   },
   map: {

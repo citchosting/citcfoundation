@@ -53,6 +53,9 @@ export async function resolveBlockContext(blocks: Block[]) {
     if (b.type === 'donate_details') needsDonate = true;
     if (b.type === 'form') {
       needsSite = true;
+      for (const cp of b.data.collagePhotos ?? []) {
+        if (cp.mediaId) mediaIds.add(cp.mediaId);
+      }
       if (b.data.formKey !== 'contact') needsGalleryImages = true;
     }
   }

@@ -906,7 +906,12 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
                   aria-label="Community photo collage"
                 >
                   {collageSlots.map((spanCls, idx) => {
-                    const photo = photos[idx];
+                    const customEntry = block.data.collagePhotos?.[idx];
+                    const customMedia = customEntry?.mediaId ? mediaMap[customEntry.mediaId] : undefined;
+                    const customUrl = customMedia?.variants.medium || customMedia?.variants.large || customMedia?.variants.thumb;
+                    const photo = customUrl
+                      ? { url: customUrl, alt: customEntry?.caption || customMedia?.altText || 'Community photo' }
+                      : photos[idx];
                     return (
                       <div
                         key={idx}
