@@ -498,6 +498,7 @@ async function main() {
   const headerMenu = await prisma.menu.findUnique({ where: { key: 'header' }, include: { items: true } });
   if (headerMenu && headerMenu.items.length === 0) {
     const navSeeds = [
+      { label: 'Home', linkType: 'PAGE' as const, targetId: createdPages.get('home') ?? null, externalUrl: null },
       { label: 'About', linkType: 'PAGE' as const, targetId: createdPages.get('about') ?? null, externalUrl: null },
       { label: 'Programs', linkType: 'PAGE' as const, targetId: createdPages.get('programs') ?? null, externalUrl: null },
       { label: 'Gallery', linkType: 'EXTERNAL' as const, targetId: null, externalUrl: '/gallery' },
@@ -509,6 +510,32 @@ async function main() {
       await prisma.menuItem.create({
         data: {
           menuId: headerMenu.id,
+          label: item.label,
+          linkType: item.linkType,
+          targetId: item.targetId,
+          externalUrl: item.externalUrl,
+          sortOrder: i,
+        },
+      });
+    }
+  }
+
+  const footerMenu = await prisma.menu.findUnique({ where: { key: 'footer' }, include: { items: true } });
+  if (footerMenu && footerMenu.items.length === 0) {
+    const footerSeeds = [
+      { label: 'Home', linkType: 'PAGE' as const, targetId: createdPages.get('home') ?? null, externalUrl: null },
+      { label: 'Programs', linkType: 'PAGE' as const, targetId: createdPages.get('programs') ?? null, externalUrl: null },
+      { label: 'Get Involved', linkType: 'PAGE' as const, targetId: createdPages.get('get-involved') ?? null, externalUrl: null },
+      { label: 'Donate', linkType: 'PAGE' as const, targetId: createdPages.get('donate') ?? null, externalUrl: null },
+      { label: 'About', linkType: 'PAGE' as const, targetId: createdPages.get('about') ?? null, externalUrl: null },
+      { label: 'Gallery', linkType: 'EXTERNAL' as const, targetId: null, externalUrl: '/gallery' },
+      { label: 'Contact', linkType: 'PAGE' as const, targetId: createdPages.get('contact') ?? null, externalUrl: null },
+    ];
+    for (let i = 0; i < footerSeeds.length; i++) {
+      const item = footerSeeds[i]!;
+      await prisma.menuItem.create({
+        data: {
+          menuId: footerMenu.id,
           label: item.label,
           linkType: item.linkType,
           targetId: item.targetId,

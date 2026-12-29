@@ -15,6 +15,8 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' })).toBeVisible();
+    await expect(page.locator('footer').getByRole('link', { name: 'Home' })).toBeVisible();
 
     // Verify campaign_hero amount chip selection -> Donate navigation pre-fills amount
     const chip500 = page.getByRole('button', { name: '₹500' }).first();

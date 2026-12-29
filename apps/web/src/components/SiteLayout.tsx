@@ -64,12 +64,12 @@ function FooterNewsletter() {
 
   return (
     <div>
-      <p className="text-sm font-extrabold text-[var(--color-primary)]">Join Our Newsletter</p>
+      <p className="text-sm font-extrabold text-white">Join Our Newsletter</p>
       {status === 'done' ? (
-        <p className="mt-3 text-xs font-medium text-emerald-800">{message}</p>
+        <p className="mt-3 text-xs font-medium text-emerald-300">{message}</p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
-          <div className="flex overflow-hidden rounded-md bg-[var(--color-butter)] p-1">
+          <div className="flex overflow-hidden rounded-md bg-white p-1">
             <label htmlFor="footer-newsletter-email" className="sr-only">
               Email address
             </label>
@@ -90,7 +90,7 @@ function FooterNewsletter() {
               {status === 'submitting' ? '...' : 'Subscribe'}
             </button>
           </div>
-          <label className="flex items-start gap-2 text-[11px] text-[var(--color-primary)]/80">
+          <label className="flex items-start gap-2 text-[11px] text-white/80">
             <input
               type="checkbox"
               checked={consent}
@@ -99,7 +99,7 @@ function FooterNewsletter() {
             />
             <span>I agree to receive occasional updates from CITC Foundation.</span>
           </label>
-          {status === 'error' && message && <p className="text-xs text-red-700">{message}</p>}
+          {status === 'error' && message && <p className="text-xs text-red-300">{message}</p>}
         </form>
       )}
     </div>
@@ -183,14 +183,14 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             {siteSettings?.siteName ?? 'CITC Foundation'}
           </Link>
 
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-5 lg:flex" aria-label="Main navigation">
             {topNav.map((item) => {
               const children = headerItems.filter((c) => c.parentId === item.id);
               return (
                 <div key={item.id} className="group relative">
                   <Link
                     to={item.url}
-                    className="text-sm font-medium text-[var(--color-primary)] hover:opacity-75"
+                    className="whitespace-nowrap text-sm font-medium text-[var(--color-primary)] hover:opacity-75"
                   >
                     {item.label}
                   </Link>
@@ -212,7 +212,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             {headerSettings?.secondaryCtaLabel && headerSettings.secondaryCtaPath && (
               <Link
                 to={headerSettings.secondaryCtaPath}
@@ -233,7 +233,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
           <button
             type="button"
-            className="rounded-md border border-black/15 p-2 md:hidden"
+            className="rounded-md border border-black/15 p-2 lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
@@ -242,7 +242,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-black/10 bg-[var(--color-cream)] px-6 py-4 md:hidden">
+          <div className="border-t border-black/10 bg-[var(--color-cream)] px-6 py-4 lg:hidden">
             <nav className="flex flex-col gap-3" aria-label="Mobile navigation">
               {topNav.map((item) => (
                 <Link
@@ -263,11 +263,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {children}
       </div>
 
-      <footer className="border-t border-black/10 bg-[var(--color-cream)] text-[var(--color-primary)]">
+      <footer className="border-t border-white/15 bg-[var(--color-primary)] text-white">
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
           <div
             aria-hidden="true"
-            className="select-none text-center text-6xl font-extrabold uppercase tracking-[0.25em] text-[var(--color-butter)]/60 sm:text-8xl"
+            className="select-none text-center text-6xl font-extrabold uppercase tracking-[0.25em] text-white/10 sm:text-8xl"
           >
             {footerSettings?.wordmark ?? 'CITC'}
           </div>
@@ -275,13 +275,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <div className="mt-8 grid gap-8 md:grid-cols-5">
             {footerCols.map((col, idx) => (
               <div key={idx}>
-                <p className="text-xs font-extrabold uppercase tracking-wider">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-white">
                   {idx === 0 ? 'Programs' : idx === 1 ? 'Get Involved' : 'About'}
                 </p>
-                <ul className="mt-3 space-y-2 text-xs">
+                <ul className="mt-3 space-y-2 text-xs text-white/85">
                   {col.map((item) => (
                     <li key={item.id}>
-                      <Link to={item.url} className="hover:underline">
+                      <Link to={item.url} className="hover:text-white hover:underline">
                         {item.label}
                       </Link>
                     </li>
@@ -289,7 +289,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   {idx === 2 &&
                     footerSettings?.legalLinks?.map((l) => (
                       <li key={l.path}>
-                        <Link to={l.path} className="hover:underline">
+                        <Link to={l.path} className="hover:text-white hover:underline">
                           {l.label}
                         </Link>
                       </li>
@@ -300,7 +300,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
             <div className="md:col-span-2 space-y-6">
               <FooterNewsletter />
-              <div className="text-xs opacity-80 space-y-1">
+              <div className="text-xs text-white/80 space-y-1">
                 {footerSettings?.aboutText && <p>{footerSettings.aboutText}</p>}
                 {siteSettings?.email && <p>{siteSettings.email}</p>}
                 {siteSettings?.phone && <p>{siteSettings.phone}</p>}
@@ -309,7 +309,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="mt-10 border-t border-black/10 pt-5 text-center text-xs opacity-75">
+          <div className="mt-10 border-t border-white/15 pt-5 text-center text-xs text-white/75">
             {footerSettings?.copyrightLine ?? '© CITC Foundation. All rights reserved.'}
           </div>
         </div>
