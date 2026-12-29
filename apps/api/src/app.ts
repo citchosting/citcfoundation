@@ -18,6 +18,8 @@ import { publicSiteRouter } from './routes/public-site.js';
 import { adminMenusRouter } from './routes/admin-menus.js';
 import { adminSettingsRouter } from './routes/admin-settings.js';
 import { adminRedirectsRouter } from './routes/admin-redirects.js';
+import { adminAlbumsRouter } from './routes/admin-albums.js';
+import { publicAlbumsRouter } from './routes/public-albums.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -62,6 +64,7 @@ export function createApp(): Express {
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/public/pages', publicPagesRouter);
+  app.use('/api/v1/public/albums', publicAlbumsRouter);
   app.use('/api/v1/public', publicSiteRouter);
 
   app.use('/api/v1/admin', requireAuth, requireCsrf);
@@ -73,6 +76,7 @@ export function createApp(): Express {
   app.use('/api/v1/admin/menus', adminMenusRouter);
   app.use('/api/v1/admin/settings', adminSettingsRouter);
   app.use('/api/v1/admin/redirects', adminRedirectsRouter);
+  app.use('/api/v1/admin/albums', adminAlbumsRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {

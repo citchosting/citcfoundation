@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Route, Routes } from 'react-router-dom';
 import type { Block } from '@citcf/shared';
 import { BlockRenderer, type ResolvedBlockContext } from '@citcf/blocks';
 import { SiteLayout } from './components/SiteLayout.js';
+import { GalleryListPage } from './pages/GalleryListPage.js';
+import { AlbumDetailPage } from './pages/AlbumDetailPage.js';
 
 interface PublicPageResponse {
   data?: {
@@ -20,7 +22,7 @@ interface PublicPageResponse {
   };
 }
 
-export function App() {
+export function DynamicCmsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const slug = location.pathname.replace(/^\/+|\/+$/g, '');
@@ -81,5 +83,15 @@ export function App() {
         />
       </main>
     </SiteLayout>
+  );
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/gallery" element={<GalleryListPage />} />
+      <Route path="/gallery/:slug" element={<AlbumDetailPage />} />
+      <Route path="*" element={<DynamicCmsPage />} />
+    </Routes>
   );
 }

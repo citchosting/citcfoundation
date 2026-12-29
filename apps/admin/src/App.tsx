@@ -13,6 +13,8 @@ import { PagesListPage } from './pages/PagesListPage.js';
 import { PageEditorPage } from './pages/PageEditorPage.js';
 import { MenusPage } from './pages/MenusPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
+import { GalleryPage } from './pages/GalleryPage.js';
+import { AlbumEditorPage } from './pages/AlbumEditorPage.js';
 
 function ProtectedRoutes() {
   const { user, loading } = useAuth();
@@ -33,7 +35,8 @@ function ProtectedRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/pages" element={<PagesListPage />} />
         <Route path="/pages/:id" element={<PageEditorPage />} />
-        <Route path="/gallery" element={<PlaceholderModulePage title="Gallery" />} />
+        <Route path="/gallery" element={<GalleryPage />} />
+        <Route path="/gallery/:id" element={<AlbumEditorPage />} />
         <Route path="/media" element={<MediaPage />} />
         <Route path="/content" element={<PlaceholderModulePage title="NGO Content" />} />
         <Route path="/menus" element={<MenusPage />} />
