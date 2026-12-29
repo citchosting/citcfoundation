@@ -35,9 +35,11 @@ describe('Menus & Settings RBAC', () => {
 
   afterAll(async () => {
     const prisma = getPrisma();
-    const headerMenu = await prisma.menu.findUnique({ where: { key: 'header' } });
-    if (headerMenu) {
-      await prisma.menuItem.deleteMany({ where: { menuId: headerMenu.id } });
+    const footerMenu = await prisma.menu.findUnique({ where: { key: 'footer' } });
+    if (footerMenu) {
+      await prisma.menuItem.deleteMany({
+        where: { menuId: footerMenu.id, label: 'Hidden Draft Link' },
+      });
     }
     if (pageId) {
       await prisma.page.deleteMany({ where: { id: pageId } });
@@ -55,7 +57,7 @@ describe('Menus & Settings RBAC', () => {
     pageId = pageRes.body.data.id;
 
     const menuRes = await editorAgent
-      .put('/api/v1/admin/menus/header')
+      .put('/api/v1/admin/menus/footer')
       .set('X-CSRF-Token', editorCsrf)
       .send({
         items: [
@@ -74,7 +76,7 @@ describe('Menus & Settings RBAC', () => {
 
     const ctxBefore = await request(app).get('/api/v1/public/site-context');
     expect(ctxBefore.status).toBe(200);
-    expect(ctxBefore.body.data.menus.header).toHaveLength(0);
+    expect(ctxBefore.body.data.menus.footer).toHaveLength(0);
 
     await editorAgent
       .post(`/api/v1/admin/pages/${pageId}/publish`)
@@ -82,8 +84,8 @@ describe('Menus & Settings RBAC', () => {
 
     const ctxAfter = await request(app).get('/api/v1/public/site-context');
     expect(ctxAfter.status).toBe(200);
-    expect(ctxAfter.body.data.menus.header).toHaveLength(1);
-    expect(ctxAfter.body.data.menus.header[0].url).toBe(`/menu-target-${suffix}`);
+    expect(ctxAfter.body.data.menus.footer).toHaveLength(1);
+    expect(ctxAfter.body.data.menus.footer[0].url).toBe(`/menu-target-${suffix}`);
   });
 
   it('enforces SUPER_ADMIN only on donate settings', async () => {

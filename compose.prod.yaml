@@ -1,0 +1,30 @@
+services:
+  db:
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: citc-foundation-app:${IMAGE_TAG:-latest}
+    ports:
+      - "127.0.0.1:${APP_PORT:-4100}:4100"
+    environment:
+      NODE_ENV: production
+      UPLOAD_DIR: /app/uploads
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4100/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
