@@ -5,7 +5,7 @@ export const publicSiteRouter: ExpressRouter = Router();
 
 publicSiteRouter.get('/site-context', async (_req, res) => {
   const prisma = getPrisma();
-  const [settingsRows, menus, pages, programs, albums, posts] = await Promise.all([
+  const [settingsRows, menus, pages, programs, albums, campaigns, posts] = await Promise.all([
     prisma.setting.findMany({
       where: { key: { in: ['site', 'header', 'footer', 'theme', 'seo', 'maintenance'] } },
     }),
@@ -24,6 +24,10 @@ publicSiteRouter.get('/site-context', async (_req, res) => {
       where: { status: 'PUBLISHED', deletedAt: null },
       select: { id: true, slug: true },
     }),
+    prisma.campaign.findMany({
+      where: { status: 'PUBLISHED', deletedAt: null },
+      select: { id: true, slug: true },
+    }),
     prisma.post.findMany({
       where: { status: 'PUBLISHED', deletedAt: null },
       select: { id: true, slug: true },
@@ -36,6 +40,7 @@ publicSiteRouter.get('/site-context', async (_req, res) => {
   const pageMap = new Map(pages.map((p) => [p.id, p.isHome ? '/' : `/${p.slug}`]));
   const programMap = new Map(programs.map((p) => [p.id, `/programs/${p.slug}`]));
   const albumMap = new Map(albums.map((a) => [a.id, `/gallery/${a.slug}`]));
+  const campaignMap = new Map(campaigns.map((c) => [c.id, `/campaigns/${c.slug}`]));
   const postMap = new Map(posts.map((p) => [p.id, `/news/${p.slug}`]));
 
   function resolveUrl(item: {
@@ -48,6 +53,7 @@ publicSiteRouter.get('/site-context', async (_req, res) => {
     if (item.linkType === 'PAGE') return pageMap.get(item.targetId) ?? null;
     if (item.linkType === 'PROGRAM') return programMap.get(item.targetId) ?? null;
     if (item.linkType === 'ALBUM') return albumMap.get(item.targetId) ?? null;
+    if (item.linkType === 'CAMPAIGN') return campaignMap.get(item.targetId) ?? null;
     if (item.linkType === 'POST') return postMap.get(item.targetId) ?? null;
     return null;
   }

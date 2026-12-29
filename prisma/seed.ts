@@ -28,11 +28,12 @@ async function main() {
     {
       key: 'theme',
       value: {
-        ink: '#14213D',
-        leaf: '#1F6F4A',
-        marigold: '#F2A900',
-        mist: '#EEF4F1',
-        white: '#FFFFFF',
+        primary: '#3D0019',
+        cream: '#FFF5DA',
+        pink: '#F5A9C0',
+        butter: '#FFE494',
+        coral: '#F98E75',
+        orange: '#F59A55',
       },
     },
     {
@@ -50,6 +51,7 @@ async function main() {
     {
       key: 'footer',
       value: {
+        wordmark: 'CITC',
         aboutText: '[Placeholder: Short description of CITC Foundation and its mission.]',
         copyrightLine: '© CITC Foundation. All rights reserved.',
         legalLinks: [
@@ -142,76 +144,158 @@ async function main() {
   });
 
   // Idempotent default pages (never overwrite edited pages)
+  const newHomeBlocks = [
+    {
+      id: 'home-headline',
+      type: 'headline_banner',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'compact', alignment: 'center' },
+      data: { headline: '[Placeholder: WHERE COMPASSION MEETS ACTION]' },
+    },
+    {
+      id: 'home-campaign-hero',
+      type: 'campaign_hero',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'compact', alignment: 'left' },
+      data: {
+        heading: '[Placeholder: EVERY CONTRIBUTION]',
+        highlightedPart: '[Placeholder: CREATES CHANGE]',
+        text: '[Placeholder: Short description of CITC Foundation’s featured community appeal.]',
+        mediaId: null,
+        campaignSlug: '',
+        cardTitle: '[Placeholder: Featured Appeal]',
+        amounts: [
+          { amount: 500, label: '₹500' },
+          { amount: 1000, label: '₹1,000' },
+          { amount: 2500, label: '₹2,500' },
+          { amount: 5000, label: '₹5,000' },
+        ],
+        allowCustomAmount: true,
+        buttonLabel: 'Donate Now',
+      },
+    },
+    {
+      id: 'home-current-campaigns',
+      type: 'current_campaigns',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'left' },
+      data: { heading: 'Current campaigns', limit: 3, pickedCampaignIds: [] },
+    },
+    {
+      id: 'home-giving-mosaic',
+      type: 'giving_mosaic',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'center' },
+      data: {
+        heading: '[Placeholder: Giving With Purpose]',
+        items: [
+          {
+            kind: 'card',
+            icon: 'shield',
+            title: '[Placeholder: Transparent Stewardship]',
+            text: '[Placeholder: Describe how funds are managed responsibly.]',
+            buttonLabel: 'Donate',
+            buttonUrl: '/donate',
+            mediaId: null,
+          },
+          {
+            kind: 'card',
+            icon: 'hand',
+            title: '[Placeholder: Community Education]',
+            text: '[Placeholder: Describe education and skill-building initiatives.]',
+            buttonLabel: 'Our Programs',
+            buttonUrl: '/programs',
+            mediaId: null,
+          },
+          {
+            kind: 'card',
+            icon: 'users',
+            title: '[Placeholder: Volunteer Support]',
+            text: '[Placeholder: Invite community members to get involved.]',
+            buttonLabel: 'Volunteer',
+            buttonUrl: '/get-involved',
+            mediaId: null,
+          },
+        ],
+      },
+    },
+    {
+      id: 'home-our-impact',
+      type: 'our_impact',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'center' },
+      data: {
+        heading: 'Our Impact',
+        stats: [
+          { icon: 'users', figure: '[Placeholder]', description: 'Verified figure to be added', tint: 'pink' },
+          { icon: 'heart', figure: '[Placeholder]', description: 'Verified figure to be added', tint: 'mint' },
+          { icon: 'hand', figure: '[Placeholder]', description: 'Verified figure to be added', tint: 'lavender' },
+          { icon: 'sparkles', figure: '[Placeholder]', description: 'Verified figure to be added', tint: 'rose' },
+        ],
+        reportLabel: 'See our latest Annual Report',
+        reportUrl: '/donate',
+      },
+    },
+    {
+      id: 'home-action-tiles',
+      type: 'action_tiles',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'center' },
+      data: {
+        heading: 'What would you like to do today?',
+        tiles: [
+          { title: '[Placeholder: Support Education]', description: '[Placeholder: Expandable details]', buttonLabel: 'Learn More', buttonUrl: '/programs', mediaId: null },
+          { title: '[Placeholder: Volunteer With Us]', description: '[Placeholder: Expandable details]', buttonLabel: 'Get Involved', buttonUrl: '/get-involved', mediaId: null },
+          { title: '[Placeholder: Donate Today]', description: '[Placeholder: Expandable details]', buttonLabel: 'Donate Now', buttonUrl: '/donate', mediaId: null },
+        ],
+      },
+    },
+    {
+      id: 'home-partners',
+      type: 'partner_logos',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'center' },
+      data: { heading: 'Our Partners', limit: 12 },
+    },
+    {
+      id: 'home-latest-news',
+      type: 'latest_news',
+      version: 1,
+      hidden: false,
+      settings: { background: 'cream', spacing: 'normal', alignment: 'center' },
+      data: { heading: 'Latest news and updates', categoryId: null, limit: 3 },
+    },
+  ];
+
+  // Safe home update: if unedited (version === 1), update both draft & published; if edited, save to draft only
+  const existingHome = await prisma.page.findUnique({ where: { slug: 'home' } });
+  if (existingHome) {
+    if (existingHome.version === 1) {
+      await prisma.page.update({
+        where: { id: existingHome.id },
+        data: { draftBlocks: newHomeBlocks, publishedBlocks: newHomeBlocks },
+      });
+    } else {
+      await prisma.page.update({
+        where: { id: existingHome.id },
+        data: { draftBlocks: newHomeBlocks },
+      });
+    }
+  }
+
   const defaultPages = [
     {
       title: 'Home',
       slug: 'home',
       isHome: true,
-      draftBlocks: [
-        {
-          id: 'home-hero',
-          type: 'hero',
-          version: 1,
-          hidden: false,
-          settings: { background: 'white', spacing: 'spacious', alignment: 'left' },
-          data: {
-            heading: 'CITC Foundation',
-            subheading:
-              '[Placeholder: Empowering communities through education, skill development, and grassroots support.]',
-            mediaId: null,
-            primaryCta: { label: 'Support Our Work', url: '/donate' },
-            secondaryCta: { label: 'Volunteer', url: '/get-involved' },
-          },
-        },
-        {
-          id: 'home-mission',
-          type: 'rich_text',
-          version: 1,
-          hidden: false,
-          settings: { background: 'mist', spacing: 'normal', alignment: 'left' },
-          data: {
-            content:
-              '<h2>Our Mission</h2><p>[Placeholder: Replace with official CITC Foundation mission statement and community focus.]</p>',
-            maxWidth: 'narrow',
-          },
-        },
-        {
-          id: 'home-programs',
-          type: 'programs_list',
-          version: 1,
-          hidden: false,
-          settings: { background: 'white', spacing: 'normal', alignment: 'left' },
-          data: { heading: 'Our Programs', limit: 6, showSummary: true },
-        },
-        {
-          id: 'home-impact',
-          type: 'impact_numbers',
-          version: 1,
-          hidden: false,
-          settings: { background: 'ink', spacing: 'normal', alignment: 'left' },
-          data: {
-            heading: 'Community Reach',
-            items: [
-              { value: '[Placeholder]', label: 'Learners supported', note: 'Verified figure to be added' },
-              { value: '[Placeholder]', label: 'Community workshops', note: 'Verified figure to be added' },
-              { value: '[Placeholder]', label: 'Active volunteers', note: 'Verified figure to be added' },
-            ],
-          },
-        },
-        {
-          id: 'home-cta',
-          type: 'call_to_action',
-          version: 1,
-          hidden: false,
-          settings: { background: 'mist', spacing: 'normal', alignment: 'left' },
-          data: {
-            heading: 'Partner With Us',
-            body: '[Placeholder: Join us as a volunteer, partner, or supporter.]',
-            primaryCta: { label: 'Get Involved', url: '/get-involved' },
-            secondaryCta: { label: 'Contact Us', url: '/contact' },
-          },
-        },
-      ],
+      draftBlocks: newHomeBlocks,
     },
     {
       title: 'About Us',

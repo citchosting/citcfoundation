@@ -7,6 +7,7 @@ export async function resolveBlockContext(blocks: Block[]) {
   // Collect all referenced media IDs from blocks
   const mediaIds = new Set<string>();
   let needsPrograms = false;
+  let needsCampaigns = false;
   let needsPosts = false;
   let needsEvents = false;
   let needsTeam = false;
@@ -29,6 +30,7 @@ export async function resolveBlockContext(blocks: Block[]) {
       }
     }
     if (b.type === 'programs_list') needsPrograms = true;
+    if (b.type === 'current_campaigns') needsCampaigns = true;
     if (b.type === 'latest_news') needsPosts = true;
     if (b.type === 'upcoming_events') needsEvents = true;
     if (b.type === 'team') needsTeam = true;
@@ -70,13 +72,21 @@ export async function resolveBlockContext(blocks: Block[]) {
     };
   }
 
-  const [programs, posts, events, team, testimonials, partners, documents, donateSetting] =
+  const [programs, campaigns, posts, events, team, testimonials, partners, documents, donateSetting] =
     await Promise.all([
       needsPrograms
         ? prisma.program.findMany({
             where: { status: 'PUBLISHED', deletedAt: null },
             orderBy: { sortOrder: 'asc' },
             take: 24,
+            include: { coverMedia: true },
+          })
+        : Promise.resolve([]),
+      needsCampaigns
+        ? prisma.campaign.findMany({
+            where: { status: 'PUBLISHED', deletedAt: null },
+            orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
+            take: 12,
             include: { coverMedia: true },
           })
         : Promise.resolve([]),
@@ -143,6 +153,13 @@ export async function resolveBlockContext(blocks: Block[]) {
       slug: p.slug,
       summary: p.summary,
       coverUrl: ((p.coverMedia?.variants ?? {}) as Record<string, string>).medium,
+    })),
+    campaigns: campaigns.map((c) => ({
+      id: c.id,
+      title: c.title,
+      slug: c.slug,
+      summary: c.summary,
+      coverUrl: ((c.coverMedia?.variants ?? {}) as Record<string, string>).medium,
     })),
     posts: posts.map((p) => ({
       id: p.id,

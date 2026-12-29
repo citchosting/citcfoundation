@@ -31,6 +31,7 @@ enum MenuLinkType {
   POST
   PROGRAM
   ALBUM
+  CAMPAIGN
   EXTERNAL
 }
 
@@ -149,6 +150,7 @@ model Media {
   albumCovers       Album[]
   albumItems        AlbumItem[]
   programCovers     Program[]
+  campaignCovers    Campaign[]
   postCovers        Post[]
   eventCovers       Event[]
   teamPhotos        TeamMember[]
@@ -522,4 +524,42 @@ model AuditLog {
 
   @@index([resource, createdAt])
   @@map("audit_logs")
+}
+
+model Campaign {
+  id                String        @id @default(cuid())
+  title             String
+  slug              String        @unique
+  summary           String        @default("")
+  body              String        @default("")
+  coverMediaId      String?       @map("cover_media_id")
+  suggestedAmounts  Json          @default("[500,1000,2500,5000]") @map("suggested_amounts")
+  allowCustomAmount Boolean       @default(true) @map("allow_custom_amount")
+  startDate         DateTime?     @map("start_date") @db.Timestamptz(3)
+  endDate           DateTime?     @map("end_date") @db.Timestamptz(3)
+  status            ContentStatus @default(DRAFT)
+  publishedAt       DateTime?     @map("published_at") @db.Timestamptz(3)
+  sortOrder         Int           @default(0) @map("sort_order")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  coverMedia Media? @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+
+  @@index([slug])
+  @@index([status])
+  @@index([sortOrder])
+  @@map("campaigns")
+}
+
+model NewsletterSubscriber {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  consentText  String    @map("consent_text")
+  ipHash       String?   @map("ip_hash")
+  subscribedAt DateTime  @default(now()) @map("subscribed_at") @db.Timestamptz(3)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@index([subscribedAt])
+  @@map("newsletter_subscribers")
 }

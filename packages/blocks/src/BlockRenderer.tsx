@@ -729,15 +729,43 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
 
     case 'donate_details': {
       const d = ctx.donate ?? {};
+      const searchParams =
+        typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const rawAmount = Number(searchParams?.get('amount') ?? '');
+      const validAmount =
+        Number.isFinite(rawAmount) && rawAmount >= 1 && rawAmount <= 10000000
+          ? Math.round(rawAmount)
+          : null;
+      const campaignParam = searchParams?.get('campaign')?.trim() || '';
+      const upiUrl =
+        d.upiId && !d.upiId.startsWith('[Placeholder')
+          ? `upi://pay?pa=${encodeURIComponent(d.upiId)}&pn=${encodeURIComponent(
+              d.accountName ?? 'CITC Foundation',
+            )}${validAmount ? `&am=${validAmount}` : ''}&cu=INR${
+              campaignParam ? `&tn=${encodeURIComponent(campaignParam)}` : ''
+            }`
+          : null;
+
       return (
         <div className="grid gap-8 md:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-bold">{block.data.heading}</h2>
+            <h2 className="text-2xl font-extrabold sm:text-3xl">{block.data.heading}</h2>
             {block.data.intro && <p className="mt-3 opacity-85">{block.data.intro}</p>}
+            {(validAmount || campaignParam) && (
+              <div className="mt-4 rounded-lg border border-black/10 bg-white p-4 text-sm">
+                <p className="font-bold">Selected Contribution</p>
+                {campaignParam && <p className="mt-1">Campaign: {campaignParam}</p>}
+                {validAmount && <p className="mt-1">Amount: ₹{validAmount.toLocaleString('en-IN')}</p>}
+                <p className="mt-2 text-xs opacity-75">
+                  Please complete the transfer using the bank or UPI details shown. Transfers are
+                  verified manually by our team.
+                </p>
+              </div>
+            )}
             {d.taxNote && <p className="mt-3 text-xs opacity-75">{d.taxNote}</p>}
             {block.data.note && <p className="mt-2 text-xs opacity-75">{block.data.note}</p>}
           </div>
-          <div className="space-y-4 rounded-lg border border-black/10 p-6">
+          <div className="space-y-4 rounded-lg border border-black/10 bg-white p-6 text-[var(--color-primary)]">
             {block.data.showBank && (
               <div className="space-y-1 text-sm">
                 <p className="font-semibold">Bank Transfer</p>
@@ -751,6 +779,14 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
               <div className="text-sm">
                 <p className="font-semibold">UPI ID</p>
                 <p>{d.upiId ?? '[Placeholder]'}</p>
+                {upiUrl && (
+                  <a
+                    href={upiUrl}
+                    className="mt-2 inline-block rounded-md bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white"
+                  >
+                    Open UPI App{validAmount ? ` (₹${validAmount})` : ''}
+                  </a>
+                )}
               </div>
             )}
             {block.data.showQr && d.qrUrl && (

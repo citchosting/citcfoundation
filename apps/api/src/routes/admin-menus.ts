@@ -11,7 +11,7 @@ const MenuItemInputSchema = z.object({
   id: z.string().optional(),
   parentId: z.string().nullable().default(null),
   label: z.string().min(1).max(80),
-  linkType: z.enum(['PAGE', 'POST', 'PROGRAM', 'ALBUM', 'EXTERNAL']),
+  linkType: z.enum(['PAGE', 'POST', 'PROGRAM', 'ALBUM', 'CAMPAIGN', 'EXTERNAL']),
   targetId: z.string().nullable().default(null),
   externalUrl: SafeUrlSchema.nullable().optional(),
   openInNewTab: z.boolean().default(false),

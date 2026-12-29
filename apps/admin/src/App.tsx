@@ -15,7 +15,9 @@ import { SettingsPage } from './pages/SettingsPage.js';
 import { GalleryPage } from './pages/GalleryPage.js';
 import { AlbumEditorPage } from './pages/AlbumEditorPage.js';
 import { ContentPage } from './pages/ContentPage.js';
+import { CampaignsPage } from './pages/CampaignsPage.js';
 import { FormsPage } from './pages/FormsPage.js';
+import { NewsletterPage } from './pages/NewsletterPage.js';
 
 function ProtectedRoutes() {
   const { user, loading } = useAuth();
@@ -40,8 +42,10 @@ function ProtectedRoutes() {
         <Route path="/gallery/:id" element={<AlbumEditorPage />} />
         <Route path="/media" element={<MediaPage />} />
         <Route path="/content" element={<ContentPage />} />
+        <Route path="/campaigns" element={<CampaignsPage />} />
         <Route path="/menus" element={<MenusPage />} />
         <Route path="/forms" element={<FormsPage />} />
+        <Route path="/newsletter" element={<NewsletterPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/audit-logs" element={<AuditLogsPage />} />

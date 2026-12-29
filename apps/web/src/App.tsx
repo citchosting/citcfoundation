@@ -6,6 +6,7 @@ import { BlockRenderer, type ResolvedBlockContext } from '@citcf/blocks';
 import { SiteLayout } from './components/SiteLayout.js';
 import { GalleryListPage } from './pages/GalleryListPage.js';
 import { AlbumDetailPage } from './pages/AlbumDetailPage.js';
+import { CampaignDetailPage } from './pages/CampaignDetailPage.js';
 import { PublicForm } from './components/PublicForm.js';
 
 interface PublicPageResponse {
@@ -96,6 +97,7 @@ export function App() {
     <Routes>
       <Route path="/gallery" element={<GalleryListPage />} />
       <Route path="/gallery/:slug" element={<AlbumDetailPage />} />
+      <Route path="/campaigns/:slug" element={<CampaignDetailPage />} />
       <Route path="*" element={<DynamicCmsPage />} />
     </Routes>
   );

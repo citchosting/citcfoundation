@@ -1,0 +1,82 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '../lib/api.js';
+
+interface SubscriberRow {
+  id: string;
+  email: string;
+  consentText: string;
+  subscribedAt: string;
+}
+
+export function NewsletterPage() {
+  const queryClient = useQueryClient();
+
+  const listQuery = useQuery({
+    queryKey: ['admin-newsletter'],
+    queryFn: () => apiFetch<{ data: SubscriberRow[] }>('/api/v1/admin/newsletter'),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/admin/newsletter/${id}`, { method: 'DELETE' }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['admin-newsletter'] }),
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[#14213D]">Newsletter Subscribers</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Subscribers collected from the website footer. Export CSV anytime.
+          </p>
+        </div>
+
+        <a
+          href="/api/v1/admin/newsletter/export.csv"
+          className="rounded-md bg-[#1F6F4A] px-4 py-2 text-xs font-medium text-white hover:bg-[#195a3c]"
+        >
+          Export CSV
+        </a>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        {listQuery.isLoading ? (
+          <p className="p-5 text-sm text-slate-600">Loading subscribers...</p>
+        ) : !listQuery.data?.data.length ? (
+          <p className="p-8 text-center text-sm text-slate-500">No subscribers yet.</p>
+        ) : (
+          <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+              <tr>
+                <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Subscribed (IST)</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {listQuery.data.data.map((s) => (
+                <tr key={s.id}>
+                  <td className="px-4 py-3 font-medium text-slate-900">{s.email}</td>
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {new Date(s.subscribedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`Remove ${s.email}?`)) deleteMutation.mutate(s.id);
+                      }}
+                      className="text-xs text-red-600 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}

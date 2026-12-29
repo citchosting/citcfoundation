@@ -70,7 +70,7 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
   const baseUrl = config.APP_URL.replace(/\/+$/, '');
   const prisma = getPrisma();
 
-  const [pages, albums, programs, posts] = await Promise.all([
+  const [pages, albums, programs, campaigns, posts] = await Promise.all([
     prisma.page.findMany({
       where: { status: 'PUBLISHED', noindex: false, deletedAt: null },
       select: { slug: true, isHome: true, updatedAt: true },
@@ -80,6 +80,10 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
       select: { slug: true, updatedAt: true },
     }),
     prisma.program.findMany({
+      where: { status: 'PUBLISHED', deletedAt: null },
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.campaign.findMany({
       where: { status: 'PUBLISHED', deletedAt: null },
       select: { slug: true, updatedAt: true },
     }),
@@ -97,6 +101,7 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     { loc: `${baseUrl}/gallery`, lastmod: new Date().toISOString() },
     ...albums.map((a) => ({ loc: `${baseUrl}/gallery/${a.slug}`, lastmod: a.updatedAt.toISOString() })),
     ...programs.map((p) => ({ loc: `${baseUrl}/programs/${p.slug}`, lastmod: p.updatedAt.toISOString() })),
+    ...campaigns.map((c) => ({ loc: `${baseUrl}/campaigns/${c.slug}`, lastmod: c.updatedAt.toISOString() })),
     ...posts.map((p) => ({ loc: `${baseUrl}/news/${p.slug}`, lastmod: p.updatedAt.toISOString() })),
   ];
 

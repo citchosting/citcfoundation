@@ -27,6 +27,10 @@ import { adminContentRouter } from './routes/admin-content.js';
 import { publicContentRouter } from './routes/public-content.js';
 import { adminFormsRouter } from './routes/admin-forms.js';
 import { publicFormsRouter } from './routes/public-forms.js';
+import { adminCampaignsRouter } from './routes/admin-campaigns.js';
+import { publicCampaignsRouter } from './routes/public-campaigns.js';
+import { adminNewsletterRouter } from './routes/admin-newsletter.js';
+import { publicNewsletterRouter } from './routes/public-newsletter.js';
 import { injectSeoMeta, seoRouter } from './routes/seo.js';
 
 export function createApp(): Express {
@@ -75,6 +79,8 @@ export function createApp(): Express {
   app.use('/api/v1/public/albums', publicAlbumsRouter);
   app.use('/api/v1/public/content', publicContentRouter);
   app.use('/api/v1/public/forms', publicFormsRouter);
+  app.use('/api/v1/public/campaigns', publicCampaignsRouter);
+  app.use('/api/v1/public/newsletter', publicNewsletterRouter);
   app.use('/api/v1/public', publicSiteRouter);
 
   app.use('/api/v1/admin', requireAuth, requireCsrf);
@@ -89,6 +95,8 @@ export function createApp(): Express {
   app.use('/api/v1/admin/albums', adminAlbumsRouter);
   app.use('/api/v1/admin/content', adminContentRouter);
   app.use('/api/v1/admin/forms', adminFormsRouter);
+  app.use('/api/v1/admin/campaigns', adminCampaignsRouter);
+  app.use('/api/v1/admin/newsletter', adminNewsletterRouter);
 
   // 404 for unknown API routes
   app.use('/api/v1', (_req, res) => {
