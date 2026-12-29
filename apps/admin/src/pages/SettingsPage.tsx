@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasPermission } from '@citcf/shared';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../contexts/AuthContext.js';
+import { MediaPickerField } from '../components/editor/MediaPickerModal.js';
 
 function hexToRgb(hex: string): [number, number, number] | null {
   const m = hex.trim().match(/^#([0-9a-f]{6})$/i);
@@ -112,7 +113,10 @@ export function SettingsPage() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['admin-redirects'] }),
   });
 
-  const inkWhiteContrast = contrastRatio(theme.ink ?? '#14213D', theme.white ?? '#FFFFFF');
+  const inkWhiteContrast = contrastRatio(
+    theme.primary ?? theme.ink ?? '#3D0019',
+    theme.cream ?? theme.white ?? '#FFF5DA',
+  );
 
   return (
     <div className="space-y-8">
@@ -228,16 +232,24 @@ export function SettingsPage() {
             Contrast warning: Ink on White contrast ratio is {inkWhiteContrast.toFixed(2)}:1 (below 4.5:1 WCAG AA).
           </p>
         )}
-        <div className="grid gap-4 sm:grid-cols-5">
-          {(['ink', 'leaf', 'marigold', 'mist', 'white'] as const).map((token) => (
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {(['primary', 'cream', 'pink', 'butter', 'coral', 'orange'] as const).map((token) => (
             <label key={token} className="block text-xs font-medium capitalize text-slate-700">
               {token}
-              <input
-                type="text"
-                value={theme[token] ?? ''}
-                onChange={(e) => setTheme({ ...theme, [token]: e.target.value })}
-                className="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 font-mono text-xs"
-              />
+              <div className="mt-1 flex items-center gap-2">
+                <input
+                  type="color"
+                  value={/^#[0-9a-f]{6}$/i.test(theme[token] ?? '') ? theme[token] : '#3D0019'}
+                  onChange={(e) => setTheme({ ...theme, [token]: e.target.value })}
+                  className="h-8 w-8 cursor-pointer rounded border border-slate-300"
+                />
+                <input
+                  type="text"
+                  value={theme[token] ?? ''}
+                  onChange={(e) => setTheme({ ...theme, [token]: e.target.value })}
+                  className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                />
+              </div>
             </label>
           ))}
         </div>
@@ -295,6 +307,11 @@ export function SettingsPage() {
               className="rounded border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
+          <MediaPickerField
+            label="UPI QR Code Image"
+            value={(donate.qrMediaId as string | null) ?? null}
+            onChange={(mediaId) => setDonate({ ...donate, qrMediaId: mediaId })}
+          />
           <button
             type="button"
             onClick={() => saveGroup.mutate({ key: 'donate', value: donate })}
@@ -309,11 +326,27 @@ export function SettingsPage() {
       {canWrite && (
         <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
           <h2 className="text-base font-semibold text-[#14213D]">Footer & Maintenance Mode</h2>
-          <input
-            type="text"
-            placeholder="Footer copyright line"
-            value={(footer.copyrightLine as string) ?? ''}
-            onChange={(e) => setFooter({ ...footer, copyrightLine: e.target.value })}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              placeholder="Footer large wordmark (e.g. CITC)"
+              value={(footer.wordmark as string) ?? 'CITC'}
+              onChange={(e) => setFooter({ ...footer, wordmark: e.target.value })}
+              className="rounded border border-slate-300 px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              placeholder="Footer copyright line"
+              value={(footer.copyrightLine as string) ?? ''}
+              onChange={(e) => setFooter({ ...footer, copyrightLine: e.target.value })}
+              className="rounded border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <textarea
+            rows={2}
+            placeholder="Footer about text"
+            value={(footer.aboutText as string) ?? ''}
+            onChange={(e) => setFooter({ ...footer, aboutText: e.target.value })}
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
           />
           <button

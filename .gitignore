@@ -8,6 +8,7 @@ test-results/
 .env.local
 .env.*.local
 uploads/
+backups/
 generated/
 *.tsbuildinfo
 .DS_Store

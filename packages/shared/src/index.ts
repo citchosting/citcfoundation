@@ -3,6 +3,7 @@ import { z } from 'zod';
 export * from './urls.js';
 export * from './permissions.js';
 export * from './blocks.js';
+export * from './block-fields.js';
 
 export const RoleSchema = z.enum(['SUPER_ADMIN', 'EDITOR', 'AUTHOR']);
 export type Role = z.infer<typeof RoleSchema>;

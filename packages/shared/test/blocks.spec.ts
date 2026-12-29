@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { BlockSchema, BLOCK_CATALOG, PageBlocksSchema } from '../src/blocks.js';
+import { BLOCK_FIELD_SCHEMAS } from '../src/block-fields.js';
 
 describe('Block schemas', () => {
-  it('defines all 22 block types in catalog', () => {
+  it('defines all 22 block types in catalog and field schemas', () => {
     expect(BLOCK_CATALOG).toHaveLength(22);
+    for (const entry of BLOCK_CATALOG) {
+      expect(BLOCK_FIELD_SCHEMAS[entry.type]).toBeDefined();
+      expect(BLOCK_FIELD_SCHEMAS[entry.type].fields.length).toBeGreaterThan(0);
+    }
   });
 
   it('validates a hero block and rejects javascript: CTA URLs', () => {

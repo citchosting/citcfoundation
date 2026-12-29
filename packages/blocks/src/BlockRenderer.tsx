@@ -80,9 +80,13 @@ function ActionLink({
 export function BlockRenderer({
   blocks,
   context = {},
+  selectedBlockId,
+  onSelectBlock,
 }: {
   blocks: Block[];
   context?: ResolvedBlockContext;
+  selectedBlockId?: string | null;
+  onSelectBlock?: (blockId: string) => void;
 }) {
   return (
     <div>
@@ -91,7 +95,10 @@ export function BlockRenderer({
         .map((block) => (
           <section
             key={block.id}
-            className={`${BG_CLASSES[block.settings.background]} ${SPACING_CLASSES[block.settings.spacing]}`}
+            onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined}
+            className={`${BG_CLASSES[block.settings.background]} ${SPACING_CLASSES[block.settings.spacing]} ${
+              onSelectBlock ? 'cursor-pointer transition-shadow hover:ring-2 hover:ring-[#1F6F4A]/40' : ''
+            } ${selectedBlockId === block.id ? 'ring-2 ring-[#1F6F4A]' : ''}`}
           >
             <div
               className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 ${
