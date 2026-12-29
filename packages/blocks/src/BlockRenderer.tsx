@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Heart, HandHelping, ShieldCheck, Users, Sparkles } from 'lucide-react';
+import { Heart, HandHelping, ShieldCheck, Users, Sparkles, MapPin, Mail, Phone } from 'lucide-react';
 import type { Block } from '@citcf/shared';
 
 export interface ResolvedMedia {
@@ -28,6 +28,13 @@ export interface ResolvedBlockContext {
     qrUrl?: string;
     taxNote?: string;
   };
+  site?: {
+    siteName?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+  };
+  galleryImages?: Array<{ url: string; alt: string }>;
   renderForm?: (formKey: string) => ReactNode;
   onNavigate?: (url: string) => void;
 }
@@ -99,23 +106,34 @@ export function BlockRenderer({
     <div>
       {blocks
         .filter((b) => !b.hidden)
-        .map((block) => (
-          <section
-            key={block.id}
-            onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined}
-            className={`${BG_CLASSES[block.settings.background]} ${SPACING_CLASSES[block.settings.spacing]} ${
-              onSelectBlock ? 'cursor-pointer transition-shadow hover:ring-2 hover:ring-[#1F6F4A]/40' : ''
-            } ${selectedBlockId === block.id ? 'ring-2 ring-[#1F6F4A]' : ''}`}
-          >
-            <div
-              className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 ${
-                block.settings.alignment === 'center' ? 'text-center' : 'text-left'
-              }`}
+        .map((block) => {
+          const isFullBleed = block.type === 'our_impact';
+          return (
+            <section
+              key={block.id}
+              onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined}
+              className={`${
+                isFullBleed
+                  ? 'bg-[var(--color-primary)] text-white'
+                  : `${BG_CLASSES[block.settings.background]} ${SPACING_CLASSES[block.settings.spacing]}`
+              } ${
+                onSelectBlock ? 'cursor-pointer transition-shadow hover:ring-2 hover:ring-[#1F6F4A]/40' : ''
+              } ${selectedBlockId === block.id ? 'ring-2 ring-[#1F6F4A]' : ''}`}
             >
-              {renderSingleBlock(block, context)}
-            </div>
-          </section>
-        ))}
+              <div
+                className={
+                  isFullBleed
+                    ? 'w-full'
+                    : `mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 ${
+                        block.settings.alignment === 'center' ? 'text-center' : 'text-left'
+                      }`
+                }
+              >
+                {renderSingleBlock(block, context)}
+              </div>
+            </section>
+          );
+        })}
     </div>
   );
 }
@@ -826,18 +844,105 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
         </div>
       );
 
-    case 'form':
+    case 'form': {
+      const isContact = block.data.formKey === 'contact';
+      const photos = ctx.galleryImages ?? [];
+      const collageSlots = [
+        'col-span-2 row-span-2',
+        'col-span-2 row-span-2',
+        'col-span-2 row-span-2',
+        'col-span-3 row-span-2',
+        'col-span-3 row-span-2',
+        'col-span-2 row-span-2',
+        'col-span-2 row-span-2',
+        'col-span-2 row-span-2',
+      ];
       return (
-        <div className="max-w-[640px]">
-          {block.data.heading && <h2 className="mb-2 text-2xl font-bold">{block.data.heading}</h2>}
-          {block.data.intro && <p className="mb-6 text-sm opacity-80">{block.data.intro}</p>}
-          {ctx.renderForm ? (
-            ctx.renderForm(block.data.formKey)
-          ) : (
-            <p className="text-sm opacity-70">[Embedded form: {block.data.formKey}]</p>
-          )}
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          {/* Left column: Office Address for Contact, compact non-scrollable Collage Grid for other forms */}
+          <div className="lg:col-span-6">
+            {isContact ? (
+              <div className="rounded-xl border border-[var(--color-primary)]/15 bg-slate-50/70 p-6 sm:p-8 space-y-5">
+                <div>
+                  <h2 className="text-2xl font-extrabold">{block.data.heading || 'Contact Us'}</h2>
+                  {block.data.intro && <p className="mt-2 text-sm opacity-80">{block.data.intro}</p>}
+                </div>
+                <div className="space-y-4 border-t border-[var(--color-primary)]/10 pt-5 text-sm">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" />
+                    <div>
+                      <p className="font-bold">Office Address</p>
+                      <p className="mt-0.5 opacity-80">
+                        {ctx.site?.address || '[Placeholder: Registered office address]'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" />
+                    <div>
+                      <p className="font-bold">Email</p>
+                      <p className="mt-0.5 opacity-80">
+                        {ctx.site?.email || 'contact@citcfoundation.com'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" />
+                    <div>
+                      <p className="font-bold">Phone</p>
+                      <p className="mt-0.5 opacity-80">
+                        {ctx.site?.phone || '[Placeholder: +91-00000-00000]'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {block.data.heading && <h2 className="text-2xl font-extrabold">{block.data.heading}</h2>}
+                {block.data.intro && <p className="text-sm opacity-80">{block.data.intro}</p>}
+                <div
+                  className="grid h-[420px] grid-cols-6 grid-rows-6 gap-2 overflow-hidden rounded-xl border border-[var(--color-primary)]/15 bg-slate-50/70 p-2.5"
+                  aria-label="Community photo collage"
+                >
+                  {collageSlots.map((spanCls, idx) => {
+                    const photo = photos[idx];
+                    return (
+                      <div
+                        key={idx}
+                        className={`${spanCls} overflow-hidden rounded-lg border border-[var(--color-primary)]/10 bg-slate-200/70`}
+                      >
+                        {photo ? (
+                          <img
+                            src={photo.url}
+                            alt={photo.alt}
+                            className="h-full w-full object-cover"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-[var(--color-primary)]/5 text-[10px] font-medium text-[var(--color-primary)]/40">
+                            CITC
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right column: Compact non-scrollable Form */}
+          <div className="rounded-xl border border-[var(--color-primary)]/15 bg-white p-5 shadow-xs sm:p-6 lg:col-span-6">
+            {ctx.renderForm ? (
+              ctx.renderForm(block.data.formKey)
+            ) : (
+              <p className="text-sm opacity-70">[Embedded form: {block.data.formKey}]</p>
+            )}
+          </div>
         </div>
       );
+    }
 
     case 'map':
       return (
@@ -936,7 +1041,10 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
               if (item.kind === 'photo') {
                 const m = item.mediaId ? mediaMap[item.mediaId] : undefined;
                 return (
-                  <div key={idx} className="overflow-hidden rounded-lg bg-white/50">
+                  <div
+                    key={idx}
+                    className="overflow-hidden rounded-lg border border-[var(--color-primary)]/15 bg-white/50"
+                  >
                     {m?.variants.medium && (
                       <img
                         src={m.variants.medium}
@@ -952,7 +1060,7 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
               return (
                 <div
                   key={idx}
-                  className="flex flex-col justify-between rounded-lg bg-white p-6 text-left text-[var(--color-primary)] shadow-xs"
+                  className="flex flex-col justify-between rounded-lg border border-[var(--color-primary)]/20 bg-white p-6 text-left text-[var(--color-primary)] shadow-xs"
                 >
                   <div>
                     <Icon className="h-7 w-7 stroke-[1.75]" aria-hidden="true" />
@@ -992,7 +1100,7 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
         sparkles: Sparkles,
       };
       return (
-        <div className="relative overflow-hidden rounded-2xl bg-[var(--color-primary)] px-6 py-12 text-white sm:px-10">
+        <div className="relative overflow-hidden bg-[var(--color-primary)] py-14 text-white sm:py-16">
           <svg
             aria-hidden="true"
             viewBox="0 0 1200 400"
@@ -1007,7 +1115,7 @@ function renderSingleBlock(block: Block, ctx: ResolvedBlockContext): ReactNode {
               strokeLinecap="round"
             />
           </svg>
-          <div className="relative z-10">
+          <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <h2 className="mb-8 text-center text-3xl font-extrabold sm:text-4xl">
               {block.data.heading}
             </h2>

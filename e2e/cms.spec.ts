@@ -82,6 +82,10 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
 
     await page.goto('http://localhost:5173/get-involved');
     await expect(page.locator('main')).toBeVisible();
+    await expect(page.getByLabel('Community photo collage')).toBeVisible();
+
+    await page.goto('http://localhost:5173/contact');
+    await expect(page.getByText('Office Address').first()).toBeVisible();
 
     await page.goto('http://localhost:5173/donate');
     await expect(page.locator('main')).toBeVisible();

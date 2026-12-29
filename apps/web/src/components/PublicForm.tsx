@@ -66,7 +66,7 @@ export function PublicForm({ formKey }: { formKey: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-3">
       {error && (
         <div role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -83,17 +83,17 @@ export function PublicForm({ formKey }: { formKey: string }) {
 
       {form.fields.map((f) => (
         <div key={f.name}>
-          <label htmlFor={`form-${formKey}-${f.name}`} className="block text-sm font-medium">
+          <label htmlFor={`form-${formKey}-${f.name}`} className="block text-xs font-semibold">
             {f.label} {f.required && <span className="text-red-600">*</span>}
           </label>
           {f.type === 'textarea' ? (
             <textarea
               id={`form-${formKey}-${f.name}`}
-              rows={4}
+              rows={2}
               required={f.required}
               value={values[f.name] ?? ''}
               onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
-              className="mt-1 w-full rounded-md border border-black/20 bg-white px-3 py-2 text-sm text-[var(--color-ink)]"
+              className="mt-1 w-full rounded-md border border-black/20 bg-white px-3 py-1.5 text-sm text-[var(--color-ink)]"
             />
           ) : (
             <input
@@ -102,7 +102,7 @@ export function PublicForm({ formKey }: { formKey: string }) {
               required={f.required}
               value={values[f.name] ?? ''}
               onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
-              className="mt-1 w-full rounded-md border border-black/20 bg-white px-3 py-2 text-sm text-[var(--color-ink)]"
+              className="mt-1 w-full rounded-md border border-black/20 bg-white px-3 py-1.5 text-sm text-[var(--color-ink)]"
             />
           )}
         </div>

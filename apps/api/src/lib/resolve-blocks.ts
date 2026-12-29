@@ -15,6 +15,8 @@ export async function resolveBlockContext(blocks: Block[]) {
   let needsPartners = false;
   let needsDocuments = false;
   let needsDonate = false;
+  let needsSite = false;
+  let needsGalleryImages = false;
 
   for (const b of blocks) {
     if (b.hidden) continue;
@@ -49,6 +51,10 @@ export async function resolveBlockContext(blocks: Block[]) {
     if (b.type === 'partner_logos') needsPartners = true;
     if (b.type === 'downloads') needsDocuments = true;
     if (b.type === 'donate_details') needsDonate = true;
+    if (b.type === 'form') {
+      needsSite = true;
+      if (b.data.formKey !== 'contact') needsGalleryImages = true;
+    }
   }
 
   // Also resolve album items for gallery blocks referencing an albumId
@@ -83,7 +89,7 @@ export async function resolveBlockContext(blocks: Block[]) {
     };
   }
 
-  const [programs, campaigns, posts, events, team, testimonials, partners, documents, donateSetting] =
+  const [programs, campaigns, posts, events, team, testimonials, partners, documents, donateSetting, siteSetting, galleryItems] =
     await Promise.all([
       needsPrograms
         ? prisma.program.findMany({
@@ -147,7 +153,26 @@ export async function resolveBlockContext(blocks: Block[]) {
           })
         : Promise.resolve([]),
       needsDonate ? prisma.setting.findUnique({ where: { key: 'donate' } }) : Promise.resolve(null),
+      needsSite ? prisma.setting.findUnique({ where: { key: 'site' } }) : Promise.resolve(null),
+      needsGalleryImages
+        ? prisma.albumItem.findMany({
+            where: { album: { status: 'PUBLISHED', deletedAt: null } },
+            orderBy: { sortOrder: 'asc' },
+            take: 9,
+          })
+        : Promise.resolve([]),
     ]);
+
+  const galleryMediaIds = galleryItems.map((gi) => gi.mediaId);
+  const galleryMediaRows =
+    galleryMediaIds.length > 0
+      ? await prisma.media.findMany({
+          where: { id: { in: galleryMediaIds }, consentOnFile: true, deletedAt: null },
+        })
+      : [];
+  const galleryMediaById = new Map(galleryMediaRows.map((m) => [m.id, m]));
+
+  const siteVal = (siteSetting?.value ?? {}) as Record<string, unknown>;
 
   const donateVal = (donateSetting?.value ?? {}) as Record<string, unknown>;
   let qrUrl: string | undefined;
@@ -226,6 +251,25 @@ export async function resolveBlockContext(blocks: Block[]) {
           qrUrl,
           taxNote: donateVal.taxNote as string | undefined,
         }
+      : undefined,
+    site: needsSite
+      ? {
+          siteName: siteVal.siteName as string | undefined,
+          email: siteVal.email as string | undefined,
+          phone: siteVal.phone as string | undefined,
+          address: siteVal.address as string | undefined,
+        }
+      : undefined,
+    galleryImages: needsGalleryImages
+      ? galleryItems
+          .map((gi) => {
+            const m = galleryMediaById.get(gi.mediaId);
+            return {
+              url: ((m?.variants ?? {}) as Record<string, string>).medium ?? '',
+              alt: gi.altTextOverride || m?.altText || gi.caption || 'Community gallery photo',
+            };
+          })
+          .filter((g) => Boolean(g.url))
       : undefined,
   };
 }
