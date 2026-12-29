@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SafeUrlSchema } from './index.js';
+import { SafeUrlSchema } from './urls.js';
 
 export const BlockSettingsSchema = z.object({
   background: z.enum(['white', 'mist', 'ink', 'leaf']).default('white'),

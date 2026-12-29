@@ -382,6 +382,12 @@ importers:
       '@citcf/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@fontsource/anek-latin':
+        specifier: 6.0.1
+        version: 6.0.1
+      '@fontsource/noto-sans':
+        specifier: 6.0.1
+        version: 6.0.1
       '@tanstack/react-query':
         specifier: 5.109.0
         version: 5.109.0(@types/react@19.1.1)(react@19.3.1)
@@ -717,6 +723,12 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource/anek-latin@6.0.1':
+    resolution: {integrity: sha512-7/v6ks16DwC6AnKwx3kU7JN0r7N/ObIoU/mIssL76ANQIXNnNdLWgcYcapYIiJQeZ5UU9KqsVMNl9t5ad2gAxg==}
+
+  '@fontsource/noto-sans@6.0.1':
+    resolution: {integrity: sha512-MuMud34YR/x0j3q3Dq33wpXWpaVkulRICl+RhvGflNs+y8s9+g84YOndv9Tigjwm9LhbqEbjGeJB2d6Ky8++uQ==}
 
   '@hookform/resolvers@7.1.0':
     resolution: {integrity: sha512-6eJuSJJhkFI/KpnF6JWq71pgF/wxlpRi6TQqit1Nb4wvVT2TteFdk+N5TVxHgRirzYPIPfIcD15H9ROiSmdgEg==}
@@ -3629,6 +3641,10 @@ snapshots:
 
   '@floating-ui/utils@0.2.13':
     optional: true
+
+  '@fontsource/anek-latin@6.0.1': {}
+
+  '@fontsource/noto-sans@6.0.1': {}
 
   '@hookform/resolvers@7.1.0(@standard-schema/spec@1.1.0)(ajv@8.21.0)(react-hook-form@7.94.0(@types/react@19.1.1)(react@19.3.1))(valibot@1.4.2(typescript@5.8.3))(zod@4.6.7)':
     dependencies:

@@ -1,10 +1,13 @@
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import pino from 'pino';
 import { pinoHttp } from 'pino-http';
 import { loadConfig } from '@citcf/config';
+import { normalizeSlug } from '@citcf/shared';
+import { getPrisma } from './db.js';
 import { requireAuth, requireCsrf } from './middleware/auth.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
@@ -24,6 +27,7 @@ import { adminContentRouter } from './routes/admin-content.js';
 import { publicContentRouter } from './routes/public-content.js';
 import { adminFormsRouter } from './routes/admin-forms.js';
 import { publicFormsRouter } from './routes/public-forms.js';
+import { injectSeoMeta, seoRouter } from './routes/seo.js';
 
 export function createApp(): Express {
   const config = loadConfig();
@@ -95,6 +99,99 @@ export function createApp(): Express {
       },
     });
   });
+
+  app.use(seoRouter);
+
+  // Serve built admin & public apps when dist directories are present
+  const webDistDir = resolve(process.cwd(), '../web/dist');
+  const adminDistDir = resolve(process.cwd(), '../admin/dist');
+  const fallbackWebDist = resolve(process.cwd(), 'apps/web/dist');
+  const fallbackAdminDist = resolve(process.cwd(), 'apps/admin/dist');
+
+  const resolvedWebDist = existsSync(webDistDir) ? webDistDir : fallbackWebDist;
+  const resolvedAdminDist = existsSync(adminDistDir) ? adminDistDir : fallbackAdminDist;
+
+  if (existsSync(resolvedAdminDist)) {
+    app.use('/admin', express.static(resolvedAdminDist, { index: false }));
+    app.get(/^\/admin(\/.*)?$/, (_req, res) => {
+      res.sendFile(join(resolvedAdminDist, 'index.html'));
+    });
+  }
+
+  if (existsSync(resolvedWebDist) && existsSync(join(resolvedWebDist, 'index.html'))) {
+    const webHtmlTemplate = readFileSync(join(resolvedWebDist, 'index.html'), 'utf-8');
+    app.use(express.static(resolvedWebDist, { index: false }));
+
+    app.get(/.*/, async (req, res, next) => {
+      try {
+        const reqPath = req.path;
+        const prisma = getPrisma();
+
+        // Check active redirects
+        const redirect = await prisma.redirect.findUnique({ where: { fromPath: reqPath } });
+        if (redirect && redirect.isActive) {
+          res.redirect(redirect.statusCode, redirect.toPath);
+          return;
+        }
+
+        const baseUrl = config.APP_URL.replace(/\/+$/, '');
+        const slug = normalizeSlug(reqPath);
+        let status = 200;
+        let title = 'CITC Foundation';
+        let description = 'CITC Foundation NGO website';
+        let ogImage: string | null = null;
+        let noindex = false;
+
+        if (reqPath === '/gallery' || reqPath.startsWith('/gallery/')) {
+          title = 'Photo Gallery | CITC Foundation';
+          description = 'Stories and moments from CITC Foundation community programs.';
+          if (reqPath.startsWith('/gallery/')) {
+            const albumSlug = reqPath.replace('/gallery/', '').replace(/\/+$/, '');
+            const album = await prisma.album.findFirst({
+              where: { slug: albumSlug, status: 'PUBLISHED', deletedAt: null },
+            });
+            if (!album) status = 404;
+            else title = `${album.title} | CITC Foundation`;
+          }
+        } else {
+          const page = !slug
+            ? await prisma.page.findFirst({
+                where: { isHome: true, status: 'PUBLISHED', deletedAt: null },
+                include: { shareImage: true },
+              })
+            : await prisma.page.findFirst({
+                where: { slug, status: 'PUBLISHED', deletedAt: null },
+                include: { shareImage: true },
+              });
+
+          if (!page) {
+            status = 404;
+            title = 'Page Not Found | CITC Foundation';
+          } else {
+            title = page.seoTitle || `${page.title} | CITC Foundation`;
+            description = page.seoDescription || description;
+            noindex = page.noindex;
+            ogImage =
+              ((page.shareImage?.variants ?? {}) as Record<string, string>).large ?? null;
+            if (ogImage && ogImage.startsWith('/')) {
+              ogImage = `${baseUrl}${ogImage}`;
+            }
+          }
+        }
+
+        const html = injectSeoMeta(webHtmlTemplate, {
+          title,
+          description,
+          canonicalUrl: `${baseUrl}${reqPath === '/' ? '' : reqPath}`,
+          ogImage,
+          noindex,
+        });
+        res.status(status).type('text/html').send(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   // Global error handler
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
