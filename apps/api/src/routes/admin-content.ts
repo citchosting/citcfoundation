@@ -78,12 +78,54 @@ adminContentRouter.post('/programs', requirePermission('content.write'), async (
   res.status(201).json({ data: created });
 });
 
+adminContentRouter.patch('/programs/:id', requirePermission('content.write'), async (req: RequestWithAuth, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    title: z.string().min(1).max(160).optional(),
+    slug: z.string().min(1).max(160).optional(),
+    summary: z.string().max(500).optional(),
+    body: z.string().optional(),
+    coverMediaId: z.string().nullable().optional(),
+    sortOrder: z.number().int().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid program data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const data: Record<string, unknown> = { ...parsed.data };
+  if (parsed.data.title !== undefined) data.title = parsed.data.title.trim();
+  if (parsed.data.slug !== undefined) data.slug = normalizeSlug(parsed.data.slug);
+  if (parsed.data.body !== undefined) data.body = sanitizeRichHtml(parsed.data.body);
+  const updated = await prisma.program.update({ where: { id }, data });
+  await recordAuditLog({
+    userId: req.authUser?.id,
+    action: 'program.update',
+    resource: 'program',
+    resourceId: id,
+    summary: `Updated program "${updated.title}"`,
+    ip: req.ip,
+  });
+  res.json({ data: updated });
+});
+
 adminContentRouter.post('/programs/:id/publish', requirePermission('content.publish'), async (req, res) => {
   const id = String(req.params.id);
   const prisma = getPrisma();
   const updated = await prisma.program.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: new Date() },
+  });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/programs/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.program.update({
+    where: { id },
+    data: { status: 'DRAFT' },
   });
   res.json({ data: updated });
 });
@@ -112,6 +154,7 @@ adminContentRouter.post('/posts', requirePermission('content.write'), async (req
     slug: z.string().optional(),
     excerpt: z.string().max(500).default(''),
     body: z.string().default(''),
+    coverMediaId: z.string().nullable().optional(),
     categoryId: z.string().nullable().optional(),
   });
   const parsed = schema.safeParse(req.body);
@@ -127,11 +170,36 @@ adminContentRouter.post('/posts', requirePermission('content.write'), async (req
       slug,
       excerpt: parsed.data.excerpt,
       body: sanitizeRichHtml(parsed.data.body),
+      coverMediaId: parsed.data.coverMediaId ?? null,
       categoryId: parsed.data.categoryId ?? null,
       authorId: req.authUser?.id ?? null,
     },
   });
   res.status(201).json({ data: created });
+});
+
+adminContentRouter.patch('/posts/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    title: z.string().min(1).max(160).optional(),
+    slug: z.string().min(1).max(160).optional(),
+    excerpt: z.string().max(500).optional(),
+    body: z.string().optional(),
+    coverMediaId: z.string().nullable().optional(),
+    categoryId: z.string().nullable().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid post data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const data: Record<string, unknown> = { ...parsed.data };
+  if (parsed.data.title !== undefined) data.title = parsed.data.title.trim();
+  if (parsed.data.slug !== undefined) data.slug = normalizeSlug(parsed.data.slug);
+  if (parsed.data.body !== undefined) data.body = sanitizeRichHtml(parsed.data.body);
+  const updated = await prisma.post.update({ where: { id }, data });
+  res.json({ data: updated });
 });
 
 adminContentRouter.post('/posts/:id/publish', requirePermission('content.publish'), async (req, res) => {
@@ -140,6 +208,16 @@ adminContentRouter.post('/posts/:id/publish', requirePermission('content.publish
   const updated = await prisma.post.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: new Date() },
+  });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/posts/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.post.update({
+    where: { id },
+    data: { status: 'DRAFT' },
   });
   res.json({ data: updated });
 });
@@ -166,6 +244,7 @@ adminContentRouter.post('/events', requirePermission('content.write'), async (re
     title: z.string().min(1).max(160),
     slug: z.string().optional(),
     summary: z.string().max(500).default(''),
+    body: z.string().default(''),
     venue: z.string().max(200).default(''),
     startAt: z.string().datetime(),
   });
@@ -181,11 +260,37 @@ adminContentRouter.post('/events', requirePermission('content.write'), async (re
       title: parsed.data.title.trim(),
       slug,
       summary: parsed.data.summary,
+      body: sanitizeRichHtml(parsed.data.body),
       venue: parsed.data.venue,
       startAt: new Date(parsed.data.startAt),
     },
   });
   res.status(201).json({ data: created });
+});
+
+adminContentRouter.patch('/events/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    title: z.string().min(1).max(160).optional(),
+    slug: z.string().min(1).max(160).optional(),
+    summary: z.string().max(500).optional(),
+    body: z.string().optional(),
+    venue: z.string().max(200).optional(),
+    startAt: z.string().datetime().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid event data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const data: Record<string, unknown> = { ...parsed.data };
+  if (parsed.data.title !== undefined) data.title = parsed.data.title.trim();
+  if (parsed.data.slug !== undefined) data.slug = normalizeSlug(parsed.data.slug);
+  if (parsed.data.body !== undefined) data.body = sanitizeRichHtml(parsed.data.body);
+  if (parsed.data.startAt !== undefined) data.startAt = new Date(parsed.data.startAt);
+  const updated = await prisma.event.update({ where: { id }, data });
+  res.json({ data: updated });
 });
 
 adminContentRouter.post('/events/:id/publish', requirePermission('content.publish'), async (req, res) => {
@@ -194,6 +299,16 @@ adminContentRouter.post('/events/:id/publish', requirePermission('content.publis
   const updated = await prisma.event.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: new Date() },
+  });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/events/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.event.update({
+    where: { id },
+    data: { status: 'DRAFT' },
   });
   res.json({ data: updated });
 });
@@ -221,6 +336,7 @@ adminContentRouter.post('/team', requirePermission('content.write'), async (req,
     roleTitle: z.string().min(1).max(120),
     group: z.enum(['TEAM', 'TRUSTEE']).default('TEAM'),
     bio: z.string().max(1000).default(''),
+    photoMediaId: z.string().nullable().optional(),
     sortOrder: z.number().int().default(0),
   });
   const parsed = schema.safeParse(req.body);
@@ -233,10 +349,37 @@ adminContentRouter.post('/team', requirePermission('content.write'), async (req,
   res.status(201).json({ data: created });
 });
 
+adminContentRouter.patch('/team/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    name: z.string().min(1).max(120).optional(),
+    roleTitle: z.string().min(1).max(120).optional(),
+    group: z.enum(['TEAM', 'TRUSTEE']).optional(),
+    bio: z.string().max(1000).optional(),
+    photoMediaId: z.string().nullable().optional(),
+    sortOrder: z.number().int().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid team member data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const updated = await prisma.teamMember.update({ where: { id }, data: parsed.data });
+  res.json({ data: updated });
+});
+
 adminContentRouter.post('/team/:id/publish', requirePermission('content.publish'), async (req, res) => {
   const id = String(req.params.id);
   const prisma = getPrisma();
   const updated = await prisma.teamMember.update({ where: { id }, data: { status: 'PUBLISHED' } });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/team/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.teamMember.update({ where: { id }, data: { status: 'DRAFT' } });
   res.json({ data: updated });
 });
 
@@ -262,7 +405,9 @@ adminContentRouter.post('/testimonials', requirePermission('content.write'), asy
     quote: z.string().min(1).max(800),
     authorName: z.string().min(1).max(120),
     authorRole: z.string().max(120).default(''),
+    photoMediaId: z.string().nullable().optional(),
     consentOnFile: z.boolean().default(false),
+    sortOrder: z.number().int().default(0),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -274,10 +419,37 @@ adminContentRouter.post('/testimonials', requirePermission('content.write'), asy
   res.status(201).json({ data: created });
 });
 
+adminContentRouter.patch('/testimonials/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    quote: z.string().min(1).max(800).optional(),
+    authorName: z.string().min(1).max(120).optional(),
+    authorRole: z.string().max(120).optional(),
+    photoMediaId: z.string().nullable().optional(),
+    consentOnFile: z.boolean().optional(),
+    sortOrder: z.number().int().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid testimonial data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const updated = await prisma.testimonial.update({ where: { id }, data: parsed.data });
+  res.json({ data: updated });
+});
+
 adminContentRouter.post('/testimonials/:id/publish', requirePermission('content.publish'), async (req, res) => {
   const id = String(req.params.id);
   const prisma = getPrisma();
   const updated = await prisma.testimonial.update({ where: { id }, data: { status: 'PUBLISHED' } });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/testimonials/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.testimonial.update({ where: { id }, data: { status: 'DRAFT' } });
   res.json({ data: updated });
 });
 
@@ -303,6 +475,7 @@ adminContentRouter.post('/partners', requirePermission('content.write'), async (
     name: z.string().min(1).max(120),
     websiteUrl: SafeUrlSchema.nullable().optional(),
     logoMediaId: z.string().nullable().optional(),
+    sortOrder: z.number().int().default(0),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -314,10 +487,35 @@ adminContentRouter.post('/partners', requirePermission('content.write'), async (
   res.status(201).json({ data: created });
 });
 
+adminContentRouter.patch('/partners/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    name: z.string().min(1).max(120).optional(),
+    websiteUrl: SafeUrlSchema.nullable().optional(),
+    logoMediaId: z.string().nullable().optional(),
+    sortOrder: z.number().int().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid partner data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const updated = await prisma.partner.update({ where: { id }, data: parsed.data });
+  res.json({ data: updated });
+});
+
 adminContentRouter.post('/partners/:id/publish', requirePermission('content.publish'), async (req, res) => {
   const id = String(req.params.id);
   const prisma = getPrisma();
   const updated = await prisma.partner.update({ where: { id }, data: { status: 'PUBLISHED' } });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/partners/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.partner.update({ where: { id }, data: { status: 'DRAFT' } });
   res.json({ data: updated });
 });
 
@@ -345,6 +543,7 @@ adminContentRouter.post('/documents', requirePermission('content.write'), async 
     category: z.enum(['ANNUAL_REPORT', 'CERTIFICATE', 'POLICY', 'OTHER']).default('OTHER'),
     fiscalYear: z.string().max(20).nullable().optional(),
     mediaId: z.string().min(1),
+    sortOrder: z.number().int().default(0),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -356,12 +555,41 @@ adminContentRouter.post('/documents', requirePermission('content.write'), async 
   res.status(201).json({ data: created });
 });
 
+adminContentRouter.patch('/documents/:id', requirePermission('content.write'), async (req, res) => {
+  const id = String(req.params.id);
+  const schema = z.object({
+    title: z.string().min(1).max(160).optional(),
+    category: z.enum(['ANNUAL_REPORT', 'CERTIFICATE', 'POLICY', 'OTHER']).optional(),
+    fiscalYear: z.string().max(20).nullable().optional(),
+    mediaId: z.string().min(1).optional(),
+    sortOrder: z.number().int().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid document data' } });
+    return;
+  }
+  const prisma = getPrisma();
+  const updated = await prisma.document.update({ where: { id }, data: parsed.data });
+  res.json({ data: updated });
+});
+
 adminContentRouter.post('/documents/:id/publish', requirePermission('content.publish'), async (req, res) => {
   const id = String(req.params.id);
   const prisma = getPrisma();
   const updated = await prisma.document.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: new Date() },
+  });
+  res.json({ data: updated });
+});
+
+adminContentRouter.post('/documents/:id/unpublish', requirePermission('content.publish'), async (req, res) => {
+  const id = String(req.params.id);
+  const prisma = getPrisma();
+  const updated = await prisma.document.update({
+    where: { id },
+    data: { status: 'DRAFT' },
   });
   res.json({ data: updated });
 });

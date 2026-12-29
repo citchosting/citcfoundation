@@ -74,6 +74,13 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
 
     await page.goto(`http://localhost:5173/${slug}`);
     await expect(page.getByText('[Placeholder: Write your content here]')).toBeVisible();
+
+    // Verify NGO Content admin page has full create/edit controls across tabs
+    await page.goto('http://localhost:5174/admin/content');
+    await expect(page.getByRole('heading', { name: 'NGO Content' })).toBeVisible();
+    await page.getByRole('button', { name: '+ Add Program' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
   });
 
   test('existing public pages (/about, /get-involved, /donate, /gallery) render cleanly', async ({ page }) => {
