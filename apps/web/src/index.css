@@ -2,16 +2,16 @@
 @source "../../../packages/blocks/src";
 
 :root {
-  --color-primary: #3D0019;
-  --color-cream: #FFF5DA;
+  --color-primary: #14213D;
+  --color-cream: #FFFFFF;
   --color-pink: #F5A9C0;
   --color-butter: #FFE494;
   --color-coral: #F98E75;
   --color-orange: #F59A55;
-  --color-ink: #3D0019;
-  --color-leaf: #3D0019;
+  --color-ink: #14213D;
+  --color-leaf: #14213D;
   --color-marigold: #FFE494;
-  --color-mist: #FFF5DA;
+  --color-mist: #FFFFFF;
   --color-white: #FFFFFF;
 }
 

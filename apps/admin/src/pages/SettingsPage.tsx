@@ -114,8 +114,8 @@ export function SettingsPage() {
   });
 
   const inkWhiteContrast = contrastRatio(
-    theme.primary ?? theme.ink ?? '#3D0019',
-    theme.cream ?? theme.white ?? '#FFF5DA',
+    theme.primary ?? theme.ink ?? '#14213D',
+    theme.cream ?? theme.white ?? '#FFFFFF',
   );
 
   return (
@@ -239,7 +239,7 @@ export function SettingsPage() {
               <div className="mt-1 flex items-center gap-2">
                 <input
                   type="color"
-                  value={/^#[0-9a-f]{6}$/i.test(theme[token] ?? '') ? theme[token] : '#3D0019'}
+                  value={/^#[0-9a-f]{6}$/i.test(theme[token] ?? '') ? theme[token] : '#14213D'}
                   onChange={(e) => setTheme({ ...theme, [token]: e.target.value })}
                   className="h-8 w-8 cursor-pointer rounded border border-slate-300"
                 />

@@ -15,6 +15,8 @@ import {
   History,
   LogOut,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { hasPermission, type Permission } from '@citcf/shared';
 import { useAuth } from '../contexts/AuthContext.js';
@@ -45,8 +47,27 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('citc_admin_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   if (!user) return null;
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('citc_admin_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.permission || hasPermission(user.role, item.permission),
@@ -57,69 +78,111 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     navigate('/login');
   };
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#14213D] text-white">
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-        <div>
-          <p className="text-sm font-semibold tracking-wide text-white">CITC Foundation</p>
-          <p className="text-xs text-slate-300">CMS Admin</p>
-        </div>
-        <button
-          type="button"
-          className="rounded p-1 text-slate-300 hover:bg-white/10 md:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close navigation"
+  const renderSidebar = (isMobile = false) => {
+    const isCollapsed = !isMobile && collapsed;
+    return (
+      <div className="flex h-full flex-col bg-[#14213D] text-white">
+        <div
+          className={`flex items-center border-b border-white/10 py-4 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
         >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
+          {!isCollapsed && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-wide text-white">CITC Foundation</p>
+              <p className="text-xs text-slate-300">CMS Admin</p>
+            </div>
+          )}
+          {isMobile ? (
+            <button
+              type="button"
+              className="rounded p-1 text-slate-300 hover:bg-white/10"
               onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#1F6F4A] text-white'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                }`
-              }
+              aria-label="Close navigation"
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+              <X className="h-5 w-5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="rounded p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {isCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+          )}
+        </div>
 
-      <div className="border-t border-white/10 p-4">
-        <p className="truncate text-sm font-medium text-white">{user.name}</p>
-        <p className="truncate text-xs text-slate-300">{user.role.replace('_', ' ')}</p>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-white/10 px-3 py-2 text-xs font-medium text-white hover:bg-white/20"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign out
-        </button>
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4" aria-label="Admin navigation">
+          {visibleItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                title={isCollapsed ? item.label : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center rounded-md py-2 text-sm font-medium transition-colors ${
+                    isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                  } ${
+                    isActive
+                      ? 'bg-[#1F6F4A] text-white'
+                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className={`border-t border-white/10 ${isCollapsed ? 'p-2.5' : 'p-4'}`}>
+          {!isCollapsed && (
+            <>
+              <p className="truncate text-sm font-medium text-white">{user.name}</p>
+              <p className="truncate text-xs text-slate-300">{user.role.replace('_', ' ')}</p>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={isCollapsed ? 'Sign out' : undefined}
+            aria-label="Sign out"
+            className={`flex w-full items-center justify-center gap-2 rounded-md bg-white/10 py-2 text-xs font-medium text-white hover:bg-white/20 ${
+              isCollapsed ? 'px-2' : 'mt-3 px-3'
+            }`}
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            {!isCollapsed && <span>Sign out</span>}
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-60 shrink-0 md:block">{sidebarContent}</aside>
+      <aside
+        className={`hidden md:sticky md:top-0 md:block md:h-screen md:shrink-0 md:transition-[width] md:duration-200 ${
+          collapsed ? 'md:w-16' : 'md:w-60'
+        }`}
+      >
+        {renderSidebar(false)}
+      </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="w-64 shrink-0">{sidebarContent}</div>
+          <div className="h-full w-64 shrink-0">{renderSidebar(true)}</div>
           <div
             className="flex-1 bg-black/50"
             onClick={() => setMobileOpen(false)}
@@ -129,7 +192,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -142,7 +205,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <span className="w-9" />
         </header>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

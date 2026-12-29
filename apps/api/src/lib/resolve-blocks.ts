@@ -19,6 +19,7 @@ export async function resolveBlockContext(blocks: Block[]) {
   for (const b of blocks) {
     if (b.hidden) continue;
     if (b.type === 'hero' && b.data.mediaId) mediaIds.add(b.data.mediaId);
+    if (b.type === 'campaign_hero' && b.data.mediaId) mediaIds.add(b.data.mediaId);
     if (b.type === 'image' && b.data.mediaId) mediaIds.add(b.data.mediaId);
     if (b.type === 'image_with_text' && b.data.mediaId) mediaIds.add(b.data.mediaId);
     if (b.type === 'gallery') {
@@ -27,6 +28,16 @@ export async function resolveBlockContext(blocks: Block[]) {
     if (b.type === 'cards_grid') {
       for (const c of b.data.cards) {
         if (c.mediaId) mediaIds.add(c.mediaId);
+      }
+    }
+    if (b.type === 'giving_mosaic') {
+      for (const item of b.data.items) {
+        if (item.mediaId) mediaIds.add(item.mediaId);
+      }
+    }
+    if (b.type === 'action_tiles') {
+      for (const tile of b.data.tiles) {
+        if (tile.mediaId) mediaIds.add(tile.mediaId);
       }
     }
     if (b.type === 'programs_list') needsPrograms = true;

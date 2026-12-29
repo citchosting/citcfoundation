@@ -28,8 +28,8 @@ async function main() {
     {
       key: 'theme',
       value: {
-        primary: '#3D0019',
-        cream: '#FFF5DA',
+        primary: '#14213D',
+        cream: '#FFFFFF',
         pink: '#F5A9C0',
         butter: '#FFE494',
         coral: '#F98E75',

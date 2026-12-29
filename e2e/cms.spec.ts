@@ -45,6 +45,13 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
 
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
+    // Verify sticky desktop sidebar can collapse and expand
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+
     await page.getByRole('link', { name: 'Pages' }).click();
     await page.getByPlaceholder('Page title (e.g. About Us)').fill('E2E Test Page');
     await page.getByPlaceholder('URL slug (e.g. about or programs/education)').fill(slug);

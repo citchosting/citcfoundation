@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
@@ -20,6 +20,7 @@ import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../contexts/AuthContext.js';
 import { SchemaBlockForm } from '../components/editor/SchemaBlockForm.js';
 import { BlockPickerModal } from '../components/editor/BlockPickerModal.js';
+import type { MediaItem } from './MediaPage.js';
 
 interface PageDetail {
   id: string;
@@ -109,6 +110,7 @@ export function PageEditorPage() {
   const [dirty, setDirty] = useState(false);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [rightTab, setRightTab] = useState<'block' | 'settings' | 'revisions'>('block');
+  const [mobilePanel, setMobilePanel] = useState<'blocks' | 'preview' | 'fields'>('fields');
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [deletedUndo, setDeletedUndo] = useState<{ block: Block; index: number } | null>(null);
@@ -126,6 +128,30 @@ export function PageEditorPage() {
     queryFn: () =>
       apiFetch<{ data: { context: ResolvedBlockContext } }>(`/api/v1/admin/pages/${id}/preview`),
   });
+
+  const mediaListQuery = useQuery({
+    queryKey: ['admin-media-list-all'],
+    queryFn: () => apiFetch<{ data: MediaItem[] }>('/api/v1/admin/media?pageSize=100'),
+    staleTime: 30_000,
+  });
+
+  const mergedContext = useMemo<ResolvedBlockContext | undefined>(() => {
+    const base = previewQuery.data?.data.context;
+    const mediaRows = mediaListQuery.data?.data;
+    if (!base && !mediaRows) return undefined;
+    const media: NonNullable<ResolvedBlockContext['media']> = { ...(base?.media ?? {}) };
+    if (mediaRows) {
+      for (const m of mediaRows) {
+        media[m.id] = {
+          id: m.id,
+          altText: m.altText,
+          caption: m.caption,
+          variants: m.variants,
+        };
+      }
+    }
+    return { ...(base ?? {}), media };
+  }, [previewQuery.data, mediaListQuery.data]);
 
   const revisionsQuery = useQuery({
     queryKey: ['admin-page-revisions', id],
@@ -323,10 +349,36 @@ export function PageEditorPage() {
         </div>
       )}
 
-      {/* 3-Column Editor Layout: Left Block List | Center Live Preview | Right Block Fields */}
-      <div className="grid gap-4 lg:grid-cols-12">
+      {/* Mobile / Tablet panel switcher (< xl) so nothing feels cramped */}
+      <div className="flex gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs font-medium xl:hidden">
+        {(
+          [
+            { key: 'blocks', label: `Blocks (${blocks.length})` },
+            { key: 'fields', label: 'Edit Fields / SEO' },
+            { key: 'preview', label: 'Live Preview' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setMobilePanel(tab.key)}
+            className={`flex-1 rounded-md px-3 py-2 text-center transition-colors ${
+              mobilePanel === tab.key ? 'bg-[#14213D] text-white' : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 3-Column Editor Layout on xl+, tabbed single-panel on < xl */}
+      <div className="grid gap-4 xl:grid-cols-12 xl:items-start">
         {/* Left: Block List */}
-        <div className="space-y-3 lg:col-span-3">
+        <div
+          className={`space-y-3 xl:sticky xl:top-4 xl:col-span-3 xl:block xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pr-1 ${
+            mobilePanel === 'blocks' ? 'block' : 'hidden'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
@@ -346,6 +398,7 @@ export function PageEditorPage() {
                     onSelect={() => {
                       setSelectedBlockId(block.id);
                       setRightTab('block');
+                      setMobilePanel('fields');
                     }}
                     onToggleHide={() => {
                       setBlocks((prev) =>
@@ -372,7 +425,11 @@ export function PageEditorPage() {
         </div>
 
         {/* Center: Live Preview (click block to select) */}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-3 lg:col-span-5">
+        <div
+          className={`overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-3 xl:col-span-5 xl:block ${
+            mobilePanel === 'preview' ? 'block' : 'hidden'
+          }`}
+        >
           <div
             className="mx-auto overflow-hidden rounded border border-slate-200 bg-white shadow-xs transition-all"
             style={{
@@ -381,18 +438,23 @@ export function PageEditorPage() {
           >
             <BlockRenderer
               blocks={blocks}
-              context={previewQuery.data?.data.context}
+              context={mergedContext}
               selectedBlockId={selectedBlockId}
               onSelectBlock={(bid) => {
                 setSelectedBlockId(bid);
                 setRightTab('block');
+                setMobilePanel('fields');
               }}
             />
           </div>
         </div>
 
         {/* Right: Schema-Driven Block Form / Settings / Revisions */}
-        <aside className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-4">
+        <aside
+          className={`rounded-lg border border-slate-200 bg-white p-4 xl:sticky xl:top-4 xl:col-span-4 xl:block xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto ${
+            mobilePanel === 'fields' ? 'block' : 'hidden'
+          }`}
+        >
           <div className="mb-4 flex gap-1 border-b border-slate-200 pb-2 text-xs font-medium">
             {(['block', 'settings', 'revisions'] as const).map((t) => (
               <button
