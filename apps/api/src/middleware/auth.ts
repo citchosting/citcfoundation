@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { hasPermission, type Permission, type Role } from '@citcf/shared';
+import { hasPermission, type CustomPermissions, type Permission, type Role } from '@citcf/shared';
 import { getPrisma } from '../db.js';
 import { hashToken } from '../lib/crypto.js';
 
@@ -12,6 +12,7 @@ export interface AuthenticatedUser {
   email: string;
   name: string;
   role: Role;
+  customPermissions?: CustomPermissions | null;
 }
 
 export interface RequestWithAuth extends Request {
@@ -39,7 +40,15 @@ export async function requireAuth(
     where: { id: sessionId },
     include: {
       user: {
-        select: { id: true, email: true, name: true, role: true, isActive: true, deletedAt: true },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          role: true,
+          customPermissions: true,
+          isActive: true,
+          deletedAt: true,
+        },
       },
     },
   });
@@ -63,6 +72,7 @@ export async function requireAuth(
     email: session.user.email,
     name: session.user.name,
     role: session.user.role as Role,
+    customPermissions: (session.user.customPermissions as CustomPermissions | null) ?? null,
   };
   req.authSessionId = session.id;
   req.csrfToken = session.csrfToken;
@@ -100,7 +110,7 @@ export function requirePermission(permission: Permission) {
       return;
     }
 
-    if (!hasPermission(req.authUser.role, permission)) {
+    if (!hasPermission(req.authUser.role, permission, req.authUser.customPermissions)) {
       res.status(403).json({
         error: { code: 'FORBIDDEN', message: 'Insufficient permissions' },
       });

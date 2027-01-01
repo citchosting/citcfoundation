@@ -152,6 +152,7 @@ authRouter.post('/login', loginLimiter, async (req, res) => {
         email: user.email,
         name: user.name,
         role: user.role,
+        customPermissions: user.customPermissions ?? null,
       },
       csrfToken,
     },

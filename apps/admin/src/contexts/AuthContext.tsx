@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Role } from '@citcf/shared';
+import type { CustomPermissions, Role } from '@citcf/shared';
 import { apiFetch } from '../lib/api.js';
 
 export interface AuthUser {
@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   name: string;
   role: Role;
+  customPermissions?: CustomPermissions | null;
 }
 
 interface AuthContextValue {

@@ -59,6 +59,7 @@ model User {
   passwordHash        String    @map("password_hash")
   role                Role      @default(AUTHOR)
   isActive            Boolean   @default(true) @map("is_active")
+  customPermissions   Json?     @map("custom_permissions")
   failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
   lockedUntil         DateTime? @map("locked_until") @db.Timestamptz(3)
   lastLoginAt         DateTime? @map("last_login_at") @db.Timestamptz(3)

@@ -97,7 +97,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   };
 
   const visibleItems = NAV_ITEMS.filter(
-    (item) => !item.permission || hasPermission(user.role, item.permission),
+    (item) => !item.permission || hasPermission(user.role, item.permission, user.customPermissions),
   );
 
   const handleLogout = async () => {
