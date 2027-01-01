@@ -18,6 +18,11 @@ services:
       NODE_ENV: production
       UPLOAD_DIR: /app/uploads
     mem_limit: 768m
+    networks:
+      internal: {}
+      caddy_proxy:
+        aliases:
+          - citcfoundation-app
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4100/api/v1/health || exit 1"]
       interval: 10s
@@ -28,3 +33,7 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
+
+networks:
+  caddy_proxy:
+    external: true
