@@ -269,24 +269,28 @@ export function GalleryPage() {
               No albums match your filters.
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {albums.map((album) => (
                 <div key={album.id} className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
-                  <div className="aspect-[16/10] bg-slate-100">
-                    {album.coverMedia?.variants.thumb && (
+                  <div className="aspect-square bg-slate-100">
+                    {album.coverMedia?.variants.thumb ? (
                       <img
                         src={album.coverMedia.variants.thumb}
                         alt={album.title}
                         className="h-full w-full object-cover"
                       />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs font-medium text-slate-400">
+                        No Cover
+                      </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+                  <div className="flex flex-1 flex-col justify-between p-2.5 space-y-2">
                     <div className="space-y-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <h2 className="font-semibold text-[#14213D]">{album.title}</h2>
+                      <div className="flex items-start justify-between gap-1.5">
+                        <h2 className="truncate text-xs font-semibold text-[#14213D]">{album.title}</h2>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                          className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
                             album.status === 'PUBLISHED'
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-slate-100 text-slate-700'
@@ -295,17 +299,16 @@ export function GalleryPage() {
                           {album.status}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500">
+                      <p className="truncate text-[11px] text-slate-500">
                         {album._count.items} photo(s){album.location ? ` · ${album.location}` : ''}
                       </p>
-                      <p className="text-[11px] text-slate-400">/gallery/{album.slug}</p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2 text-[11px]">
                       <Link to={`/gallery/${album.id}`} className="font-semibold text-[#1F6F4A] hover:underline">
-                        Manage Photos →
+                        Photos →
                       </Link>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         {canWrite && (
                           <button
                             type="button"
