@@ -96,6 +96,7 @@ export function SettingsPage() {
     onSuccess: (_res, vars) => {
       setStatusMsg(`Saved ${vars.key} settings`);
       void queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
+      void queryClient.invalidateQueries({ queryKey: ['public-site-context'] });
     },
     onError: (err) => setStatusMsg(err instanceof Error ? err.message : 'Save failed'),
   });

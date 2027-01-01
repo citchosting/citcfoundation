@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   FileText,
@@ -46,6 +47,32 @@ const NAV_ITEMS: NavItem[] = [
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const siteCtxQuery = useQuery({
+    queryKey: ['public-site-context'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/public/site-context');
+      if (!res.ok) return null;
+      return (await res.json()) as { data?: { settings?: { site?: { faviconUrl?: string | null } } } };
+    },
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    const iconUrl = siteCtxQuery.data?.data?.settings?.site?.faviconUrl;
+    if (!iconUrl) return;
+    const iconType = iconUrl.endsWith('.webp') ? 'image/webp' : iconUrl.endsWith('.png') ? 'image/png' : undefined;
+    for (const rel of ['icon', 'shortcut icon']) {
+      let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', rel);
+        document.head.appendChild(el);
+      }
+      if (iconType) el.setAttribute('type', iconType);
+      el.setAttribute('href', iconUrl);
+    }
+  }, [siteCtxQuery.data]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {

@@ -13,7 +13,7 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string | un
   el.setAttribute('content', content);
 }
 
-function setLinkTag(rel: string, href: string | undefined | null) {
+function setLinkTag(rel: string, href: string | undefined | null, type?: string) {
   if (!href) return;
   let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
   if (!el) {
@@ -21,6 +21,7 @@ function setLinkTag(rel: string, href: string | undefined | null) {
     el.setAttribute('rel', rel);
     document.head.appendChild(el);
   }
+  if (type) el.setAttribute('type', type);
   el.setAttribute('href', href);
 }
 
@@ -83,8 +84,11 @@ export function usePageMeta({
     }
 
     if (ctx?.settings.site?.faviconUrl) {
-      setLinkTag('icon', ctx.settings.site.faviconUrl);
-      setLinkTag('apple-touch-icon', ctx.settings.site.faviconUrl);
+      const iconUrl = ctx.settings.site.faviconUrl;
+      const iconType = iconUrl.endsWith('.webp') ? 'image/webp' : iconUrl.endsWith('.png') ? 'image/png' : undefined;
+      setLinkTag('icon', iconUrl, iconType);
+      setLinkTag('shortcut icon', iconUrl, iconType);
+      setLinkTag('apple-touch-icon', iconUrl);
     }
 
     const existingLd = document.getElementById('citc-jsonld');
