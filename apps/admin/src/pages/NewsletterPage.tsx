@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api.js';
+import { TablePagination, usePagination } from '../components/TablePagination.js';
 
 interface SubscriberRow {
   id: string;
@@ -52,6 +53,7 @@ export function NewsletterPage() {
   const rows = (listQuery.data?.data ?? []).filter((s) =>
     !search.trim() ? true : s.email.toLowerCase().includes(search.trim().toLowerCase()),
   );
+  const pagination = usePagination(rows, 10);
 
   return (
     <div className="space-y-6">
@@ -116,6 +118,7 @@ export function NewsletterPage() {
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
               <tr>
+                <th className="w-12 px-4 py-3">#</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Source / Consent</th>
                 <th className="px-4 py-3">Subscribed (IST)</th>
@@ -123,8 +126,11 @@ export function NewsletterPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((s) => (
+              {pagination.pagedItems.map((s, idx) => (
                 <tr key={s.id} className="hover:bg-slate-50/70">
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {pagination.startIndex + idx + 1}
+                  </td>
                   <td className="px-4 py-3 font-medium text-slate-900">{s.email}</td>
                   <td className="px-4 py-3 text-xs text-slate-500">{s.consentText}</td>
                   <td className="px-4 py-3 text-xs text-slate-500">
@@ -146,6 +152,14 @@ export function NewsletterPage() {
             </tbody>
           </table>
         )}
+        <TablePagination
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          totalItems={pagination.totalItems}
+          totalPages={pagination.totalPages}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+        />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../contexts/AuthContext.js';
 import { MediaPickerField } from '../components/editor/MediaPickerModal.js';
 import { TiptapEditor } from '../components/TiptapEditor.js';
+import { TablePagination, usePagination } from '../components/TablePagination.js';
 
 interface CampaignRow {
   id: string;
@@ -147,6 +148,7 @@ export function CampaignsPage() {
     if (!search.trim()) return true;
     return `${c.title} ${c.slug} ${c.summary}`.toLowerCase().includes(search.trim().toLowerCase());
   });
+  const pagination = usePagination(rows, 10);
 
   return (
     <div className="space-y-6">
@@ -313,6 +315,7 @@ export function CampaignsPage() {
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
                   <tr>
+                    <th className="w-12 px-4 py-3">#</th>
                     <th className="px-4 py-3">Campaign</th>
                     <th className="px-4 py-3">Amounts</th>
                     <th className="px-4 py-3">Status</th>
@@ -320,8 +323,11 @@ export function CampaignsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map((c) => (
+                  {pagination.pagedItems.map((c, idx) => (
                     <tr key={c.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 text-xs text-slate-500">
+                        {pagination.startIndex + idx + 1}
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {c.coverMedia?.variants.thumb && (
@@ -396,6 +402,14 @@ export function CampaignsPage() {
                 </tbody>
               </table>
             )}
+            <TablePagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           </div>
         </>
       )}

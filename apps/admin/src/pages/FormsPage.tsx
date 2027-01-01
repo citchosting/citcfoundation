@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api.js';
+import { TablePagination, usePagination } from '../components/TablePagination.js';
 
 interface FormRow {
   id: string;
@@ -67,6 +68,7 @@ export function FormsPage() {
     const text = `${JSON.stringify(sub.data)} ${sub.notes ?? ''}`.toLowerCase();
     return text.includes(search.trim().toLowerCase());
   });
+  const pagination = usePagination(filteredSubmissions, 10);
 
   return (
     <div className="space-y-6">
@@ -133,17 +135,21 @@ export function FormsPage() {
             No submissions match your filters.
           </div>
         ) : (
-          filteredSubmissions.map((sub) => {
-            const noteVal = noteDrafts[sub.id] ?? sub.notes ?? '';
-            return (
-              <div
-                key={sub.id}
-                className={`rounded-lg border bg-white p-4 space-y-3 ${
-                  sub.isRead ? 'border-slate-200' : 'border-[#1F6F4A] ring-1 ring-[#1F6F4A]/30'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <div className="flex items-center gap-2">
+          <>
+            {pagination.pagedItems.map((sub, idx) => {
+              const noteVal = noteDrafts[sub.id] ?? sub.notes ?? '';
+              return (
+                <div
+                  key={sub.id}
+                  className={`rounded-lg border bg-white p-4 space-y-3 ${
+                    sub.isRead ? 'border-slate-200' : 'border-[#1F6F4A] ring-1 ring-[#1F6F4A]/30'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                        #{pagination.startIndex + idx + 1}
+                      </span>
                     {!sub.isRead && (
                       <span className="rounded-full bg-[#1F6F4A] px-2 py-0.5 text-[10px] font-semibold text-white">
                         NEW
@@ -205,7 +211,18 @@ export function FormsPage() {
                 </div>
               </div>
             );
-          })
+          })}
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <TablePagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
+          </div>
+          </>
         )}
       </div>
     </div>

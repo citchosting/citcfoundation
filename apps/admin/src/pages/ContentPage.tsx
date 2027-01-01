@@ -5,6 +5,7 @@ import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../contexts/AuthContext.js';
 import { TiptapEditor } from '../components/TiptapEditor.js';
 import { MediaPickerField } from '../components/editor/MediaPickerModal.js';
+import { TablePagination, usePagination } from '../components/TablePagination.js';
 
 type Tab = 'programs' | 'posts' | 'events' | 'team' | 'testimonials' | 'partners' | 'documents';
 
@@ -317,6 +318,7 @@ export function ContentPage() {
     const text = `${r.title ?? ''} ${r.name ?? ''} ${r.quote ?? ''} ${r.venue ?? ''} ${r.authorName ?? ''}`.toLowerCase();
     return text.includes(search.trim().toLowerCase());
   });
+  const pagination = usePagination(rows, 10);
 
   return (
     <div className="space-y-6">
@@ -880,6 +882,7 @@ export function ContentPage() {
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
                   <tr>
+                    <th className="w-12 px-4 py-3">#</th>
                     <th className="px-4 py-3">Item</th>
                     <th className="px-4 py-3">Details</th>
                     <th className="px-4 py-3">Status</th>
@@ -887,8 +890,11 @@ export function ContentPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map((row) => (
+                  {pagination.pagedItems.map((row, idx) => (
                     <tr key={row.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 text-xs text-slate-500">
+                        {pagination.startIndex + idx + 1}
+                      </td>
                       <td className="px-4 py-3 font-medium text-slate-900">
                         <div className="max-w-md truncate">{row.title || row.name || row.quote}</div>
                         {row.slug && (
@@ -977,6 +983,14 @@ export function ContentPage() {
                 </tbody>
               </table>
             )}
+            <TablePagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           </div>
         </>
       )}

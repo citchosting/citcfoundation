@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasPermission } from '@citcf/shared';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../contexts/AuthContext.js';
+import { TablePagination, usePagination } from '../components/TablePagination.js';
 
 interface PageSummary {
   id: string;
@@ -23,6 +24,7 @@ export function PagesListPage() {
   const queryClient = useQueryClient();
   const [trash, setTrash] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PUBLISHED' | 'DRAFT' | 'SCHEDULED'>('ALL');
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
@@ -77,6 +79,11 @@ export function PagesListPage() {
     e.preventDefault();
     createMutation.mutate();
   };
+
+  const filteredPages = (data?.data ?? []).filter((p) =>
+    statusFilter === 'ALL' ? true : p.status === statusFilter,
+  );
+  const pagination = usePagination(filteredPages, 10);
 
   return (
     <div className="space-y-6">
@@ -146,37 +153,59 @@ export function PagesListPage() {
       )}
 
       <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 p-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
           <input
             type="search"
             placeholder="Search pages by title or slug..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full max-w-sm rounded-md border border-slate-300 px-3 py-2 text-sm"
+            onChange={(e) => {
+              setSearch(e.target.value);
+              pagination.setPage(1);
+            }}
+            className="min-w-[200px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
           />
+          <select
+            aria-label="Filter pages by status"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'ALL' | 'PUBLISHED' | 'DRAFT' | 'SCHEDULED');
+              pagination.setPage(1);
+            }}
+            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="DRAFT">Draft</option>
+            <option value="SCHEDULED">Scheduled</option>
+          </select>
         </div>
 
         {isLoading ? (
           <p className="p-5 text-sm text-slate-600">Loading pages...</p>
-        ) : !data?.data.length ? (
+        ) : !filteredPages.length ? (
           <p className="p-8 text-center text-sm text-slate-500">
             {trash ? 'Trash is empty.' : 'No pages found.'}
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">Title</th>
-                  <th className="px-4 py-3">URL</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.data.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-4 py-3 font-medium text-slate-900">
+          <>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+                  <tr>
+                    <th className="w-12 px-4 py-3">#</th>
+                    <th className="px-4 py-3">Title</th>
+                    <th className="px-4 py-3">URL</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {pagination.pagedItems.map((p, idx) => (
+                    <tr key={p.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 text-xs text-slate-500">
+                        {pagination.startIndex + idx + 1}
+                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-900">
                       {p.title}{' '}
                       {p.isHome && (
                         <span className="ml-1 rounded bg-[#EEF4F1] px-2 py-0.5 text-xs text-[#1F6F4A]">
@@ -232,9 +261,18 @@ export function PagesListPage() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+                </tbody>
+              </table>
+            </div>
+            <TablePagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
+          </>
         )}
       </div>
     </div>
