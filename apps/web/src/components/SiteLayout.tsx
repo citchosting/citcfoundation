@@ -168,7 +168,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-cream)] text-[var(--color-primary)]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--color-cream)] text-[var(--color-primary)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-[var(--color-primary)] focus:px-4 focus:py-2 focus:text-white"
@@ -276,7 +276,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
           <div
             aria-hidden="true"
-            className="select-none text-center text-6xl font-extrabold uppercase tracking-[0.25em] text-white/10 sm:text-8xl"
+            className="select-none text-center text-5xl font-extrabold uppercase tracking-[0.18em] text-white/10 sm:text-8xl sm:tracking-[0.25em]"
           >
             {footerSettings?.wordmark ?? 'CITC'}
           </div>
