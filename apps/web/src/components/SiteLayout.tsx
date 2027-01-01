@@ -274,12 +274,21 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-white/15 bg-[var(--color-primary)] text-white">
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
-          <div
-            aria-hidden="true"
-            className="select-none text-center text-5xl font-extrabold uppercase tracking-[0.18em] text-white/10 sm:text-8xl sm:tracking-[0.25em]"
-          >
-            {footerSettings?.wordmark ?? 'CITC'}
-          </div>
+          {(() => {
+            const wordmark = (footerSettings?.wordmark ?? 'CITC').trim() || 'CITC';
+            const vw = Math.max(3.2, Math.min(11, Math.round((86 / Math.max(4, wordmark.length)) * 10) / 10));
+            return (
+              <div
+                aria-hidden="true"
+                className={`select-none whitespace-nowrap overflow-hidden text-center font-extrabold uppercase text-white/10 ${
+                  wordmark.length > 10 ? 'tracking-[0.12em]' : 'tracking-[0.22em]'
+                }`}
+                style={{ fontSize: `clamp(1.125rem, ${vw}vw, 5.5rem)`, lineHeight: 1.05 }}
+              >
+                {wordmark}
+              </div>
+            );
+          })()}
 
           <div className="mt-8 grid gap-8 md:grid-cols-5">
             {footerCols.map((col, idx) => (
