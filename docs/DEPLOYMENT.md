@@ -19,7 +19,7 @@
    ```bash
    docker compose -f compose.yaml -f compose.prod.yaml up -d db
    docker compose -f compose.yaml -f compose.prod.yaml build app
-   docker compose -f compose.yaml -f compose.prod.yaml run --rm --no-deps app npx prisma migrate deploy
+   docker compose -f compose.yaml -f compose.prod.yaml run --rm --no-deps app npm run db:deploy
    docker compose -f compose.yaml -f compose.prod.yaml run --rm --no-deps app npm run db:seed
    docker compose -f compose.yaml -f compose.prod.yaml run --rm --no-deps app npm run admin:create
    docker compose -f compose.yaml -f compose.prod.yaml up -d app

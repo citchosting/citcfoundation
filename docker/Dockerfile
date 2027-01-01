@@ -33,14 +33,15 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 citc \
   && mkdir -p /app/uploads && chown -R citc:nodejs /app/uploads
 
 COPY --from=builder --chown=citc:nodejs /app/pruned ./
-COPY --from=builder --chown=citc:nodejs /app/apps/api/dist ./dist
+COPY --from=builder --chown=citc:nodejs /app/apps/api/dist ./apps/api/dist
 COPY --from=builder --chown=citc:nodejs /app/apps/web/dist ./apps/web/dist
 COPY --from=builder --chown=citc:nodejs /app/apps/admin/dist ./apps/admin/dist
 COPY --from=builder --chown=citc:nodejs /app/generated ./generated
 COPY --from=builder --chown=citc:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=citc:nodejs /app/prisma.config.ts ./prisma.config.ts
 
 USER citc
 
 EXPOSE 4100
 
-CMD ["node", "dist/server.js"]
+CMD ["node", "apps/api/dist/server.js"]

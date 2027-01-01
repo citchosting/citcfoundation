@@ -27,7 +27,7 @@ echo "=== 2. Building image citc-foundation-app:${GIT_SHA} ==="
 IMAGE_TAG="${GIT_SHA}" docker compose $COMPOSE_FILES build app
 
 echo "=== 3. Running Prisma migrate deploy (one-off) ==="
-IMAGE_TAG="${GIT_SHA}" docker compose $COMPOSE_FILES run --rm --no-deps app npx prisma migrate deploy
+IMAGE_TAG="${GIT_SHA}" docker compose $COMPOSE_FILES run --rm --no-deps app npm run db:deploy
 
 echo "=== 4. Starting updated app container ==="
 IMAGE_TAG="${GIT_SHA}" docker compose $COMPOSE_FILES up -d app

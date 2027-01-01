@@ -3,21 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/server.js",
+  "main": "./apps/api/dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx prisma/admin-create.ts"
   },
   "dependencies": {
     "@citcf/config": "workspace:*",
     "@citcf/shared": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@prisma/client-runtime-utils": "7.10.1",
     "argon2": "0.45.3",
     "cookie-parser": "1.4.7",
+    "dotenv": "18.0.10",
     "express": "5.3.0",
     "express-rate-limit": "8.7.6",
     "helmet": "9.0.0",
@@ -26,8 +31,10 @@
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
+    "prisma": "7.10.1",
     "sanitize-html": "2.19.0",
     "sharp": "0.35.6",
+    "tsx": "4.23.17",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -40,7 +47,6 @@
     "@types/sanitize-html": "2.16.0",
     "@types/supertest": "6.0.3",
     "supertest": "7.3.2",
-    "tsx": "4.23.17",
     "typescript": "5.8.3",
     "vitest": "5.1.2"
   }
