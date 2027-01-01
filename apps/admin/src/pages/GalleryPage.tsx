@@ -269,10 +269,10 @@ export function GalleryPage() {
               No albums match your filters.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {albums.map((album) => (
                 <div key={album.id} className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
-                  <div className="aspect-square bg-slate-100">
+                  <div className="relative h-32 w-full overflow-hidden bg-slate-100">
                     {album.coverMedia?.variants.thumb ? (
                       <img
                         src={album.coverMedia.variants.thumb}
@@ -285,7 +285,7 @@ export function GalleryPage() {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between p-2.5 space-y-2">
+                  <div className="flex flex-1 flex-col justify-between p-2 space-y-1.5">
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-1.5">
                         <h2 className="truncate text-xs font-semibold text-[#14213D]">{album.title}</h2>
