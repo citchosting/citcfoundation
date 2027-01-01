@@ -133,6 +133,10 @@ export function SettingsPage() {
     theme.primary ?? theme.ink ?? '#14213D',
     theme.cream ?? theme.white ?? '#FFFFFF',
   );
+  const publicBaseUrl =
+    typeof window !== 'undefined' && window.location.port === '5174'
+      ? `${window.location.protocol}//${window.location.hostname}:5173`
+      : '';
 
   return (
     <div className="space-y-6">
@@ -441,10 +445,10 @@ export function SettingsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#14213D]">Google Indexing, Robots.txt &amp; Sitemap</h2>
               <div className="flex gap-3 text-xs font-medium">
-                <a href="/robots.txt" target="_blank" rel="noreferrer" className="text-[#1F6F4A] hover:underline">
+                <a href={`${publicBaseUrl}/robots.txt`} target="_blank" rel="noreferrer" className="text-[#1F6F4A] hover:underline">
                   View /robots.txt ↗
                 </a>
-                <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="text-[#1F6F4A] hover:underline">
+                <a href={`${publicBaseUrl}/sitemap.xml`} target="_blank" rel="noreferrer" className="text-[#1F6F4A] hover:underline">
                   View /sitemap.xml ↗
                 </a>
               </div>
@@ -523,7 +527,7 @@ export function SettingsPage() {
           <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#14213D]">AI Indexing (llms.txt &amp; AI Crawlers)</h2>
-              <a href="/llms.txt" target="_blank" rel="noreferrer" className="text-xs font-medium text-[#1F6F4A] hover:underline">
+              <a href={`${publicBaseUrl}/llms.txt`} target="_blank" rel="noreferrer" className="text-xs font-medium text-[#1F6F4A] hover:underline">
                 View /llms.txt ↗
               </a>
             </div>
