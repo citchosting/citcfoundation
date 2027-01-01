@@ -28,11 +28,13 @@ interface FolderItem {
 export function MediaPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [kindFilter, setKindFilter] = useState<'' | 'IMAGE' | 'PDF'>('');
   const [folderId, setFolderId] = useState('');
   const [newFolderName, setNewFolderName] = useState('');
   const [selected, setSelected] = useState<MediaItem | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const foldersQuery = useQuery({
     queryKey: ['admin-media-folders'],
@@ -40,11 +42,12 @@ export function MediaPage() {
   });
 
   const mediaQuery = useQuery({
-    queryKey: ['admin-media', search, folderId],
+    queryKey: ['admin-media', search, folderId, kindFilter],
     queryFn: () => {
       const qs = new URLSearchParams();
       if (search) qs.set('search', search);
       if (folderId) qs.set('folderId', folderId);
+      if (kindFilter) qs.set('kind', kindFilter);
       return apiFetch<{ data: MediaItem[] }>(`/api/v1/admin/media?${qs.toString()}`);
     },
   });
@@ -71,13 +74,20 @@ export function MediaPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (payload: { id: string; altText: string; caption: string; consentOnFile: boolean }) =>
+    mutationFn: (payload: {
+      id: string;
+      altText: string;
+      caption: string;
+      consentOnFile: boolean;
+      folderId: string | null;
+    }) =>
       apiFetch<{ data: MediaItem }>(`/api/v1/admin/media/${payload.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           altText: payload.altText,
           caption: payload.caption,
           consentOnFile: payload.consentOnFile,
+          folderId: payload.folderId,
         }),
       }),
     onSuccess: (res) => {
@@ -158,9 +168,20 @@ export function MediaPage() {
           className="min-w-[220px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
         <select
+          value={kindFilter}
+          onChange={(e) => setKindFilter(e.target.value as '' | 'IMAGE' | 'PDF')}
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          aria-label="Filter by file type"
+        >
+          <option value="">All Types</option>
+          <option value="IMAGE">Images</option>
+          <option value="PDF">PDFs</option>
+        </select>
+        <select
           value={folderId}
           onChange={(e) => setFolderId(e.target.value)}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          aria-label="Filter by folder"
         >
           <option value="">All folders</option>
           {foldersQuery.data?.data.map((f) => (
@@ -268,6 +289,22 @@ export function MediaPage() {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-medium text-slate-700">Folder</label>
+                <select
+                  value={selected.folderId ?? ''}
+                  onChange={(e) => setSelected({ ...selected, folderId: e.target.value || null })}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="">Unassigned</option>
+                  {foldersQuery.data?.data.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {selected.kind === 'IMAGE' && (
                 <label className="flex items-start gap-2 text-xs text-slate-700">
                   <input
@@ -280,6 +317,22 @@ export function MediaPage() {
                 </label>
               )}
 
+              {(selected.variants.large || selected.variants.medium || selected.variants.pdf) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url =
+                      selected.variants.large || selected.variants.medium || selected.variants.pdf || '';
+                    void navigator.clipboard?.writeText(url);
+                    setCopiedId(selected.id);
+                    setTimeout(() => setCopiedId(null), 2000);
+                  }}
+                  className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {copiedId === selected.id ? 'Copied URL!' : 'Copy File URL'}
+                </button>
+              )}
+
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -289,6 +342,7 @@ export function MediaPage() {
                       altText: selected.altText,
                       caption: selected.caption,
                       consentOnFile: selected.consentOnFile,
+                      folderId: selected.folderId,
                     })
                   }
                   className="flex-1 rounded-md bg-[#1F6F4A] px-3 py-2 text-xs font-medium text-white hover:bg-[#195a3c]"

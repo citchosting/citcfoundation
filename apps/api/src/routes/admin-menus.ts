@@ -20,7 +20,7 @@ const MenuItemInputSchema = z.object({
 
 adminMenusRouter.get('/', requirePermission('menus.read'), async (_req, res) => {
   const prisma = getPrisma();
-  const [menus, pages, programs, albums, posts] = await Promise.all([
+  const [menus, pages, programs, albums, posts, campaigns] = await Promise.all([
     prisma.menu.findMany({
       include: {
         items: { orderBy: { sortOrder: 'asc' } },
@@ -30,12 +30,13 @@ adminMenusRouter.get('/', requirePermission('menus.read'), async (_req, res) => 
     prisma.program.findMany({ where: { deletedAt: null }, select: { id: true, title: true, slug: true, status: true } }),
     prisma.album.findMany({ where: { deletedAt: null }, select: { id: true, title: true, slug: true, status: true } }),
     prisma.post.findMany({ where: { deletedAt: null }, select: { id: true, title: true, slug: true, status: true } }),
+    prisma.campaign.findMany({ where: { deletedAt: null }, select: { id: true, title: true, slug: true, status: true } }),
   ]);
 
   res.json({
     data: {
       menus,
-      targets: { pages, programs, albums, posts },
+      targets: { pages, programs, albums, posts, campaigns },
     },
   });
 });
