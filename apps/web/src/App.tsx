@@ -11,6 +11,7 @@ import { ProgramDetailPage } from './pages/ProgramDetailPage.js';
 import { PostDetailPage } from './pages/PostDetailPage.js';
 import { EventDetailPage } from './pages/EventDetailPage.js';
 import { PublicForm } from './components/PublicForm.js';
+import { usePageMeta } from './lib/usePageMeta.js';
 
 interface PublicPageResponse {
   data?: {
@@ -21,6 +22,7 @@ interface PublicPageResponse {
       slug: string;
       seoTitle: string | null;
       seoDescription: string | null;
+      noindex?: boolean;
       blocks: Block[];
     };
     context?: ResolvedBlockContext;
@@ -49,6 +51,14 @@ export function DynamicCmsPage() {
       navigate(redir.toPath, { replace: true });
     }
   }, [data, navigate]);
+
+  const page = data?.data?.page;
+  usePageMeta({
+    title: page ? page.seoTitle || page.title : isLoading ? undefined : 'Page not found',
+    description: page?.seoDescription,
+    noindex: page?.noindex,
+    isHome: page?.slug === 'home' || slug === '',
+  });
 
   if (isLoading) {
     return (

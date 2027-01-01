@@ -12,6 +12,9 @@ export default defineConfig({
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },
       '/uploads': { target: apiTarget, changeOrigin: true },
+      '/robots.txt': { target: apiTarget, changeOrigin: true },
+      '/sitemap.xml': { target: apiTarget, changeOrigin: true },
+      '/llms.txt': { target: apiTarget, changeOrigin: true },
     },
   },
 });

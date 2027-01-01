@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { SiteLayout } from '../components/SiteLayout.js';
 import { DynamicCmsPage } from '../App.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface PostDetailResponse {
   data: {
@@ -30,11 +31,16 @@ export function PostDetailPage() {
     },
   });
 
+  const post = data?.data;
+  usePageMeta({
+    title: post?.title,
+    description: post?.excerpt,
+    ogImageUrl: post?.coverMedia?.variants.large,
+  });
+
   if (isError) {
     return <DynamicCmsPage />;
   }
-
-  const post = data?.data;
 
   return (
     <SiteLayout>

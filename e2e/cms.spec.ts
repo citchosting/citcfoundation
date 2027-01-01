@@ -100,5 +100,16 @@ test.describe('CITC Foundation Public & Admin E2E', () => {
     await page.goto('http://localhost:5173/gallery');
     await expect(page.getByRole('heading', { name: 'Photo Gallery' })).toBeVisible();
     await expect(page.getByLabel('Filter by year')).toBeVisible();
+    await expect(page).toHaveTitle(/Photo Gallery/);
+
+    await page.goto('http://localhost:5173/news-events');
+    await expect(page).toHaveTitle(/News & Events/i);
+
+    const robotsRes = await page.request.get('http://localhost:5173/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    const llmsRes = await page.request.get('http://localhost:5173/llms.txt');
+    expect(llmsRes.status()).toBe(200);
+    const sitemapRes = await page.request.get('http://localhost:5173/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
   });
 });

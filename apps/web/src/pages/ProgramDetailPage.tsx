@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { SiteLayout } from '../components/SiteLayout.js';
 import { DynamicCmsPage } from '../App.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface ProgramDetailResponse {
   data: {
@@ -28,11 +29,16 @@ export function ProgramDetailPage() {
     },
   });
 
+  const program = data?.data;
+  usePageMeta({
+    title: program?.title,
+    description: program?.summary,
+    ogImageUrl: program?.coverMedia?.variants.large,
+  });
+
   if (isError) {
     return <DynamicCmsPage />;
   }
-
-  const program = data?.data;
 
   return (
     <SiteLayout>

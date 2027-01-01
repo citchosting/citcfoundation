@@ -5,7 +5,7 @@ import { Menu, X } from 'lucide-react';
 
 export interface SiteContextData {
   settings: {
-    site?: { siteName?: string; email?: string; phone?: string; address?: string };
+    site?: { siteName?: string; tagline?: string; email?: string; phone?: string; address?: string; faviconUrl?: string | null };
     header?: {
       announcementEnabled?: boolean;
       announcementText?: string;
@@ -22,6 +22,15 @@ export interface SiteContextData {
       legalLinks?: Array<{ label: string; path: string }>;
     };
     theme?: Record<string, string>;
+    seo?: {
+      defaultTitle?: string;
+      titleTemplate?: string;
+      defaultDescription?: string;
+      defaultOgImageUrl?: string | null;
+      allowGoogleIndexing?: boolean;
+      googleSiteVerification?: string;
+      enableJsonLd?: boolean;
+    };
     maintenance?: { enabled?: boolean; message?: string };
   };
   menus: Record<

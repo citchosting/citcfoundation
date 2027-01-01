@@ -37,6 +37,28 @@ publicSiteRouter.get('/site-context', async (_req, res) => {
   const settings: Record<string, unknown> = {};
   for (const r of settingsRows) settings[r.key] = r.value;
 
+  // Resolve favicon & default OG image URLs if configured
+  const siteObj = (settings.site ?? {}) as Record<string, unknown>;
+  const seoObj = (settings.seo ?? {}) as Record<string, unknown>;
+  const mediaLookupIds = [siteObj.faviconMediaId, seoObj.defaultOgImageMediaId].filter(
+    (v): v is string => typeof v === 'string' && v.length > 0,
+  );
+  if (mediaLookupIds.length > 0) {
+    const mediaRows = await prisma.media.findMany({
+      where: { id: { in: mediaLookupIds }, deletedAt: null },
+      select: { id: true, variants: true },
+    });
+    const mediaMap = new Map(mediaRows.map((m) => [m.id, (m.variants ?? {}) as Record<string, string>]));
+    if (typeof siteObj.faviconMediaId === 'string') {
+      const v = mediaMap.get(siteObj.faviconMediaId);
+      if (v) settings.site = { ...siteObj, faviconUrl: v.thumb || v.medium || v.large || null };
+    }
+    if (typeof seoObj.defaultOgImageMediaId === 'string') {
+      const v = mediaMap.get(seoObj.defaultOgImageMediaId);
+      if (v) settings.seo = { ...seoObj, defaultOgImageUrl: v.large || v.medium || null };
+    }
+  }
+
   const pageMap = new Map(pages.map((p) => [p.id, p.isHome ? '/' : `/${p.slug}`]));
   const programMap = new Map(programs.map((p) => [p.id, `/programs/${p.slug}`]));
   const albumMap = new Map(albums.map((a) => [a.id, `/gallery/${a.slug}`]));

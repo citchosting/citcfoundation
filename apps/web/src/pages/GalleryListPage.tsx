@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { SiteLayout } from '../components/SiteLayout.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface PublicAlbumsResponse {
   data: {
@@ -21,6 +22,7 @@ interface PublicAlbumsResponse {
 }
 
 export function GalleryListPage() {
+  usePageMeta({ title: 'Photo Gallery', description: 'Photos from CITC Foundation community programs and events.' });
   const [year, setYear] = useState('');
   const [programId, setProgramId] = useState('');
   const [page, setPage] = useState(1);

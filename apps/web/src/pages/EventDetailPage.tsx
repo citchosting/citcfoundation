@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { SiteLayout } from '../components/SiteLayout.js';
 import { DynamicCmsPage } from '../App.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface EventDetailResponse {
   data: {
@@ -29,11 +30,15 @@ export function EventDetailPage() {
     },
   });
 
+  const event = data?.data;
+  usePageMeta({
+    title: event?.title,
+    description: event?.summary,
+  });
+
   if (isError) {
     return <DynamicCmsPage />;
   }
-
-  const event = data?.data;
 
   return (
     <SiteLayout>

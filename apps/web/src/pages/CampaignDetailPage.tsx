@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SiteLayout } from '../components/SiteLayout.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface CampaignDetailResponse {
   data: {
@@ -33,6 +34,11 @@ export function CampaignDetailPage() {
   });
 
   const campaign = data?.data;
+  usePageMeta({
+    title: campaign?.title,
+    description: campaign?.summary,
+    ogImageUrl: campaign?.coverMedia?.variants.large,
+  });
   const amounts = Array.isArray(campaign?.suggestedAmounts) && campaign.suggestedAmounts.length > 0
     ? campaign.suggestedAmounts
     : [500, 1000, 2500, 5000];

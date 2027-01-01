@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { SiteLayout } from '../components/SiteLayout.js';
+import { usePageMeta } from '../lib/usePageMeta.js';
 
 interface AlbumDetailResponse {
   data: {
@@ -37,6 +38,11 @@ export function AlbumDetailPage() {
       if (!res.ok) throw new Error('Album not found');
       return (await res.json()) as AlbumDetailResponse;
     },
+  });
+
+  usePageMeta({
+    title: data?.data.title ?? 'Photo Album',
+    description: data?.data.description,
   });
 
   const items = data?.data.items ?? [];
